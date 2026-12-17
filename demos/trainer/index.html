@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>Академия Гостеприимства | Интерактивный симулятор отеля 4★</title>
+<style>
+:root{
+  --bg:#0f1115;--bg2:#13161c;--card:#181c24;--card2:#1e2330;--line:#272d3a;--line2:#323a4a;
+  --gold:#d4af37;--gold2:#f0d77a;--emer:#2fbf8a;--emer2:#66e0b0;
+  --text:#ece8df;--muted:#9aa2b1;--dim:#6b7383;
+  --ok:#2fbf8a;--warn:#f0b444;--bad:#ef5b5b;
+  --r:16px;--r2:12px;--shadow:0 10px 30px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.45;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(212,175,55,.08),transparent 60%),radial-gradient(700px 500px at -10% 20%,rgba(47,191,138,.05),transparent 60%)}
+button{font-family:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@keyframes flame{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.2) rotate(5deg)}}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,0)}20%{opacity:1;transform:translate(-50%,-12px)}100%{opacity:0;transform:translate(-50%,-50px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.fade{animation:fadeUp .4s ease both}
+
+/* ===== TOPBAR ===== */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(15,17,21,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:18px;min-height:68px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand .logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#2a2412,#171a20);border:1px solid #4a3f1d;box-shadow:0 0 20px rgba(212,175,55,.15);flex:none}
+.brand b{display:block;font-size:16px;letter-spacing:.2px;color:var(--gold2)}
+.brand span{display:block;font-size:12px;color:var(--muted);white-space:nowrap}
+.tabs{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px;margin-left:auto}
+.tab{border:none;background:transparent;color:var(--muted);font-weight:600;font-size:14px;padding:9px 14px;border-radius:10px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.tab:hover{color:var(--text);background:#1a1e27}
+.tab.active{background:linear-gradient(135deg,#2b2614,#1d2029);color:var(--gold2);box-shadow:inset 0 0 0 1px #4a3f1d}
+.hstats{display:flex;align-items:center;gap:8px}
+.pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:13px;white-space:nowrap;position:relative}
+.pill small{display:block;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;line-height:1.1}
+.pill b{font-size:15px}
+.minibar{width:54px;height:6px;border-radius:6px;background:#262b36;overflow:hidden}
+.minibar i{display:block;height:100%;border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1),background .4s}
+.status{border-color:#4a3f1d;background:linear-gradient(135deg,#231f12,#181c24)}
+.status b{color:var(--gold2);font-size:13px}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;cursor:pointer;transition:transform .1s,border-color .2s;flex:none}
+.icon-btn:hover{border-color:var(--line2)}
+.icon-btn:active{transform:scale(.92)}
+.float{position:absolute;left:50%;top:-4px;font-weight:900;font-size:16px;pointer-events:none;animation:floatUp 1.1s ease forwards;white-space:nowrap}
+
+/* ===== COMMON ===== */
+main{padding:26px 0 50px}
+.view{display:none}
+.view.active{display:block;animation:fadeUp .35s ease both}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:22px}
+.eyebrow{font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1.hero{font-size:clamp(26px,3.4vw,38px);line-height:1.15;margin:8px 0 10px;letter-spacing:-.3px}
+h1.hero em{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:15.5px;max-width:640px}
+.btn{border:none;cursor:pointer;border-radius:12px;font-weight:700;font-size:15px;padding:14px 20px;transition:transform .12s,box-shadow .2s,filter .2s,border-color .2s;user-select:none}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:linear-gradient(135deg,#ecd27a,#d4af37 55%,#a9861f);color:#1a1405;box-shadow:0 8px 24px rgba(212,175,55,.25)}
+.btn-gold:hover{filter:brightness(1.07);box-shadow:0 10px 30px rgba(212,175,55,.38)}
+.btn-ghost{background:transparent;border:1px solid var(--line2);color:var(--text)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.btn-sm{padding:9px 13px;font-size:13px;border-radius:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:920px){.grid2{grid-template-columns:1fr}}
+.side-title{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px}
+
+/* ===== LOBBY ===== */
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
+@media (max-width:760px){.roles{grid-template-columns:1fr}}
+.role{background:var(--card2);border:1px solid var(--line);border-radius:var(--r);padding:18px;cursor:pointer;transition:all .2s;position:relative}
+.role:hover{transform:translateY(-2px);border-color:var(--line2)}
+.role.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 12px 30px rgba(212,175,55,.12);background:linear-gradient(160deg,#252214,#1e2330 60%)}
+.role .ic{font-size:28px;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#262b38;margin-bottom:12px}
+.role b{display:block;font-size:16px;margin-bottom:4px}
+.role p{font-size:13px;color:var(--muted)}
+.role .cnt{display:inline-block;margin-top:10px;font-size:12px;color:var(--gold2);border:1px solid #4a3f1d;border-radius:20px;padding:3px 10px}
+.role .chk{position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:12px;color:#1a1405}
+.role.sel .chk{background:var(--gold);border-color:var(--gold)}
+.lobby-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.rulelist{display:grid;gap:10px}
+.rl{display:flex;gap:12px;align-items:center;padding:12px;border-radius:var(--r2);background:var(--bg2);border:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.rl b{min-width:58px;text-align:center;font-size:16px;color:var(--text)}
+.records{margin-top:16px;display:grid;gap:8px}
+.rec{display:flex;justify-content:space-between;font-size:13.5px;padding:10px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
+.rec span{color:var(--muted)}
+.kb-cta{margin-top:16px;padding:14px;border-radius:var(--r2);border:1px dashed #4a3f1d;font-size:13.5px;color:var(--muted)}
+.kb-cta a{color:var(--gold2);cursor:pointer;text-decoration:underline}
+
+/* ===== PLAY ===== */
+.scene{padding:24px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:6px 11px;border-radius:30px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+.chip.place{color:var(--gold2);border-color:#4a3f1d}
+.chip.mood{color:#f2c7a5}
+.chip.risk{color:#9fd8c2}
+.scene h2{font-size:clamp(20px,2.4vw,26px);line-height:1.2;margin-bottom:12px}
+.story{font-size:15px;color:#cfd3db;background:linear-gradient(90deg,rgba(212,175,55,.07),transparent);border-left:3px solid var(--gold);padding:12px 14px;border-radius:0 12px 12px 0;margin-bottom:16px}
+.line{display:flex;gap:12px;margin-bottom:11px;opacity:0;animation:fadeUp .45s ease forwards}
+.ava{width:42px;height:42px;border-radius:13px;background:#262b38;display:grid;place-items:center;font-size:21px;flex:none;border:1px solid var(--line2)}
+.bubble{background:var(--card2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 14px;font-size:15px;flex:1}
+.bubble .who{display:block;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:2px}
+.line.note .bubble{background:transparent;border-style:dashed;color:var(--muted);font-size:14px}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 10px;flex-wrap:wrap}
+.qrow .q{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.hint-btn{border:1px solid #4a3f1d;background:#1d1a10;color:var(--gold2);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.hint-btn:hover{background:#262110;box-shadow:0 0 16px rgba(212,175,55,.18)}
+.hint-btn[disabled]{opacity:.5;cursor:default;box-shadow:none}
+.hint{display:none;margin-bottom:12px;padding:13px 15px;border-radius:12px;background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.35);font-size:14px;color:#e6dcc0;animation:fadeUp .3s ease both}
+.hint.show{display:block}
+.hint .lbl{display:block;font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.hint em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:6px}
+.hint a{color:var(--gold2);cursor:pointer;text-decoration:underline}
+.opt{display:flex;gap:13px;align-items:flex-start;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px 15px;margin-bottom:10px;font-size:15px;line-height:1.45;cursor:pointer;opacity:0;animation:fadeUp .4s ease forwards;transition:border-color .2s,background .2s,transform .12s,box-shadow .2s}
+.opt:hover{border-color:var(--line2);background:#181c24;box-shadow:0 6px 20px rgba(0,0,0,.25);transform:translateX(2px)}
+.opt:active{transform:scale(.99)}
+.opt .k{width:28px;height:28px;border-radius:9px;background:#262b38;color:var(--gold2);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.opt[disabled]{cursor:default;transform:none}
+.opt.r-s{border-color:var(--ok);background:rgba(47,191,138,.08)}
+.opt.r-i{border-color:var(--warn);background:rgba(240,180,68,.07)}
+.opt.r-e{border-color:var(--bad);background:rgba(239,91,91,.07)}
+.opt.dim{opacity:.4!important}
+.shake{animation:shake .45s ease}
+.panel{padding:20px;margin-bottom:16px}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.prog-top b{font-size:22px}
+.prog-top span{font-size:13px;color:var(--muted)}
+.bar{height:8px;border-radius:8px;background:#262b36;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#a9861f,var(--gold2));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.dot{width:22px;height:22px;border-radius:7px;background:#232835;border:1px solid var(--line);display:grid;place-items:center;font-size:11px}
+.dot.cur{border-color:var(--gold);box-shadow:0 0 10px rgba(212,175,55,.35)}
+.dot.s{background:rgba(47,191,138,.2);border-color:var(--ok)}
+.dot.i{background:rgba(240,180,68,.18);border-color:var(--warn)}
+.dot.e{background:rgba(239,91,91,.18);border-color:var(--bad)}
+.combo{display:flex;align-items:center;gap:14px}
+.combo .fire{font-size:34px;filter:grayscale(1);opacity:.4;transition:all .3s}
+.combo.on .fire{filter:none;opacity:1;animation:flame .6s ease-in-out infinite}
+.combo b{font-size:24px}
+.combo p{font-size:12.5px;color:var(--muted)}
+.combo.on{color:#ffb070}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.kpi b{display:block;font-size:20px}
+.kpi span{font-size:11px;color:var(--muted)}
+.repbig .bar{height:10px}
+.repbig .bar i{background:linear-gradient(90deg,#1f9a6e,var(--emer2))}
+
+/* ===== MODAL ===== */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(6,7,10,.7);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex;animation:fadeUp .25s ease both}
+.modal{width:100%;max-width:660px;max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,#1c212c,#151920);border:1px solid var(--line2);border-radius:18px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+@media (max-width:640px){.overlay{align-items:flex-end;padding:0}.modal{border-radius:22px 22px 0 0;max-height:90vh;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}}
+.verdict{display:flex;align-items:center;gap:14px}
+.verdict .em{font-size:42px;animation:pop .5s ease both}
+.verdict h3{font-size:21px;line-height:1.2}
+.verdict .pts{font-size:14px;font-weight:800;margin-top:3px}
+.v-s h3,.v-s .pts{color:var(--ok)}
+.v-i h3,.v-i .pts{color:var(--warn)}
+.v-e h3,.v-e .pts{color:var(--bad)}
+.explain{font-size:15px;margin-top:14px;color:#dfe2e8}
+.box{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
+.box .lbl{display:block;font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px}
+.law{background:rgba(239,91,91,.07);border:1px solid rgba(239,91,91,.35)}
+.law .lbl{color:#ff8f8f}
+.law.w{background:rgba(240,180,68,.07);border-color:rgba(240,180,68,.35)}
+.law.w .lbl{color:var(--warn)}
+.std{background:rgba(47,191,138,.07);border:1px solid rgba(47,191,138,.35)}
+.std .lbl{color:var(--ok)}
+.sop{background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.3);font-style:italic;color:#e8dfc6}
+.sop .lbl{color:var(--gold);font-style:normal}
+.sop em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ===== FINAL ===== */
+.final-hero{text-align:center;padding:28px 22px}
+.ring{width:170px;height:170px;border-radius:50%;margin:10px auto 16px;display:grid;place-items:center;animation:pop .7s ease both}
+.ring .in{width:140px;height:140px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
+.ring b{display:block;font-size:40px}
+.ring small{font-size:12px;color:var(--muted)}
+.final-hero h2{font-size:22px;line-height:1.25}
+.final-hero p{color:var(--muted);margin-top:6px}
+.fstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+@media (max-width:480px){.fstats{grid-template-columns:repeat(2,1fr)}}
+.factions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+details.err{background:var(--bg2);border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden}
+details.err summary{list-style:none;cursor:pointer;padding:13px 14px;display:flex;gap:10px;align-items:center;font-size:14.5px;font-weight:600}
+details.err summary::-webkit-details-marker{display:none}
+details.err summary .ar{margin-left:auto;color:var(--muted);transition:transform .2s}
+details.err[open] summary .ar{transform:rotate(90deg)}
+details.err .body{padding:0 14px 14px;font-size:14px}
+.mine{color:#cfc6b3}
+.allok{text-align:center;color:var(--ok);background:rgba(47,191,138,.07);border:1px solid rgba(47,191,138,.3);border-radius:12px;padding:16px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+
+/* ===== KNOWLEDGE BASE ===== */
+.kb{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.kb{grid-template-columns:1fr}}
+.kb-nav{position:sticky;top:88px;padding:12px}
+@media (max-width:860px){.kb-nav{position:static;display:flex;gap:8px;overflow-x:auto;padding:8px}}
+.kb-link{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--muted);padding:12px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s;white-space:nowrap}
+.kb-link span.i{font-size:20px}
+.kb-link small{display:block;font-weight:400;font-size:11.5px;color:var(--dim);white-space:normal}
+@media (max-width:860px){.kb-link small{display:none}}
+.kb-link:hover{background:var(--card2);color:var(--text)}
+.kb-link.active{background:linear-gradient(135deg,#252214,#1e2330);border-color:#4a3f1d;color:var(--gold2)}
+.kb-topic{display:none}
+.kb-topic.active{display:block;animation:fadeUp .35s ease both}
+.kb-head{padding:22px;margin-bottom:14px}
+.kb-head h2{font-size:24px;margin:6px 0}
+.kb-head p{color:var(--muted);font-size:14.5px}
+details.acc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;transition:border-color .2s}
+details.acc[open]{border-color:var(--line2)}
+details.acc summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:15.5px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:hover{background:#1b2029}
+details.acc summary .ar{margin-left:auto;color:var(--gold);transition:transform .2s;font-size:18px}
+details.acc[open] summary .ar{transform:rotate(90deg)}
+.acc-body{padding:2px 18px 18px;font-size:14.5px;color:#d5d9e0}
+.acc-body p{margin:8px 0}
+.acc-body ul,.acc-body ol{margin:8px 0 8px 20px}
+.acc-body li{margin:4px 0}
+.acc-body .say{display:block;margin:8px 0;padding:10px 14px;border-left:3px solid var(--emer);background:rgba(47,191,138,.06);border-radius:0 10px 10px 0;color:#d9f2e8;font-style:italic}
+.acc-body .warn{display:block;margin:8px 0;padding:10px 14px;border-left:3px solid var(--bad);background:rgba(239,91,91,.06);border-radius:0 10px 10px 0;color:#f5d4d4}
+.tbl{overflow-x:auto;margin:10px 0}
+.tbl table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:480px}
+.tbl th{text-align:left;color:var(--gold2);font-weight:700;background:#1d212b;padding:9px 11px;border-bottom:1px solid var(--line2)}
+.tbl td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.last{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+@media (max-width:640px){.last{grid-template-columns:repeat(2,1fr)}}
+.last div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.last b{display:block;font-size:26px;color:var(--gold2)}
+.last span{font-size:12.5px;color:var(--muted)}
+.colors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+@media (max-width:640px){.colors{grid-template-columns:repeat(2,1fr)}}
+.cz{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--bg2)}
+.cz .sw{height:8px;border-radius:6px;margin-bottom:10px}
+.cz b{display:block}
+.cz span{font-size:12.5px;color:var(--muted)}
+@media (max-width:760px){.tabs{order:3;width:100%;margin-left:0}.tabs .tab{flex:1;padding:9px 8px;font-size:13px}.hstats{margin-left:auto;flex-wrap:wrap}.brand span{white-space:normal}}
+@media (max-width:480px){.minibar{display:none}.pill{padding:6px 9px}.hstats{width:100%;margin-left:0}.tabs{min-width:0}.tabs .tab{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:12px}}
+.foot{color:var(--dim);font-size:12px;text-align:center;padding:10px 0 30px}
+</style>
+</head>
+<body><aside style="padding:12px 18px;background:#c9ff45;color:#07111e;font:14px/1.5 Arial,sans-serif"><a href="../../index.html#learning" style="color:inherit;font-weight:700">← Портфолио Николая Якушева</a> · Академия Гостеприимства · Интерактивная программа обучения</aside>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">🏨</div>
+      <div><b>Академия Гостеприимства</b><span>Интерактивный симулятор отеля 4★</span></div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="sim">🎮 Интерактивный симулятор</button>
+      <button class="tab" data-tab="kb">📚 База знаний</button>
+    </nav>
+    <div class="hstats">
+      <div class="pill" title="Репутация отеля в текущей смене">
+        <div><small>Репутация</small><b id="hRep">100%</b></div>
+        <div class="minibar"><i id="hRepBar" style="width:100%"></i></div>
+      </div>
+      <div class="pill" id="hScorePill" title="Баллы текущей смены"><div><small>Баллы</small><b id="hScore">0</b></div></div>
+      <div class="pill status" id="hStatus" title=""><div><small>Статус</small><b id="hStatusTxt">Стажёр</b></div></div>
+      <button class="icon-btn" id="muteBtn" title="Звук">🔊</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= SIMULATOR TAB ================= -->
+<section class="view active" id="tab-sim">
+
+  <!-- LOBBY -->
+  <div class="view active" id="lobby">
+    <div class="grid2">
+      <div class="card pad">
+        <div class="eyebrow">Аттестация стажёра · Отель 4★</div>
+        <h1 class="hero">Отработайте смену <em>по стандарту</em> — до встречи с реальным гостем</h1>
+        <p class="lead">Живые ситуации на ресепшн и на этаже: документы, ночной шум, овербукинг, забытые вещи, санитария. Каждый ответ разбирается с цитатой стандарта и нормой закона.</p>
+        <div class="roles" id="roles"></div>
+        <div class="lobby-actions">
+          <button class="btn btn-gold" id="startBtn">Начать смену →</button>
+          <button class="btn btn-ghost" data-goto="kb">📚 Сначала изучить стандарты</button>
+        </div>
+      </div>
+      <aside>
+        <div class="card panel">
+          <div class="side-title">Правила аттестации</div>
+          <div class="rulelist">
+            <div class="rl"><b style="color:var(--ok)">+10</b>✅ Решение строго по стандарту и закону</div>
+            <div class="rl"><b style="color:var(--warn)">−3</b>⚠️ Иллюзия правильности: вежливо, но с нарушением</div>
+            <div class="rl"><b style="color:var(--bad)">−15</b>❌ Грубое нарушение, риск штрафа для отеля</div>
+            <div class="rl"><b>🔥</b>3 верных подряд — x1.5, 6 подряд — x2</div>
+            <div class="rl"><b>💡 −1</b>Подсказка из стандарта во время вопроса</div>
+          </div>
+          <div class="records" id="records"></div>
+          <div class="kb-cta">Допуск к самостоятельной смене — от 90% решений по стандарту. Матчасть всегда под рукой во вкладке <a data-goto="kb">«База знаний»</a>.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- PLAY -->
+  <div class="view" id="play">
+    <div class="grid2">
+      <div class="card scene" id="scene"></div>
+      <aside>
+        <div class="card panel">
+          <div class="prog-top"><b id="progTxt">1 / 10</b><span id="roleTxt"></span></div>
+          <div class="bar"><i id="progBar" style="width:0%"></i></div>
+          <div class="dots" id="dots"></div>
+        </div>
+        <div class="card panel repbig">
+          <div class="prog-top"><span>Репутация отеля</span><b id="pRep" style="font-size:18px">100%</b></div>
+          <div class="bar"><i id="pRepBar" style="width:100%"></i></div>
+        </div>
+        <div class="card panel">
+          <div class="combo" id="combo">
+            <div class="fire">🔥</div>
+            <div><b id="comboTxt">x1</b><p id="comboSub">Серия: 0. Три верных подряд — x1.5</p></div>
+          </div>
+        </div>
+        <div class="card panel">
+          <div class="side-title">Итоги смены</div>
+          <div class="kpis">
+            <div class="kpi"><b id="kS" style="color:var(--ok)">0</b><span>стандарт</span></div>
+            <div class="kpi"><b id="kI" style="color:var(--warn)">0</b><span>иллюзии</span></div>
+            <div class="kpi"><b id="kE" style="color:var(--bad)">0</b><span>нарушения</span></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" data-goto="kb">📚 Открыть матчасть</button>
+            <button class="btn btn-ghost btn-sm" id="quitBtn">✕ Прервать смену</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div class="view" id="final">
+    <div class="grid2">
+      <div class="card final-hero">
+        <div class="eyebrow">Аттестация завершена</div>
+        <div class="ring" id="ring"><div class="in"><div><b id="pctTxt">0%</b><small>по стандарту</small></div></div></div>
+        <h2 id="gradeTitle"></h2>
+        <p id="gradeSub"></p>
+        <div class="fstats">
+          <div class="kpi"><b id="fScore">0</b><span>баллы</span></div>
+          <div class="kpi"><b id="fRep">100%</b><span>репутация</span></div>
+          <div class="kpi"><b id="fOk">0/0</b><span>стандарт</span></div>
+          <div class="kpi"><b id="fStreak">0</b><span>лучшая серия</span></div>
+        </div>
+        <div class="factions">
+          <button class="btn btn-gold" id="againBtn">↻ Пройти смену заново</button>
+          <button class="btn btn-ghost" id="lobbyBtn">Сменить роль</button>
+        </div>
+      </div>
+      <aside class="card panel">
+        <div class="side-title">Разбор ошибок · нажмите, чтобы прочитать правило</div>
+        <div id="errList"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= KNOWLEDGE BASE TAB ================= -->
+<section class="view" id="tab-kb">
+  <div class="kb">
+    <nav class="card kb-nav">
+      <button class="kb-link active" data-topic="front"><span class="i">🛎️</span><div>Скрипты Ресепшн<small>3 секунды, продажи, LAST, конфликты</small></div></button>
+      <button class="kb-link" data-topic="law"><span class="i">⚖️</span><div>Юридический щит<small>Документы, дети, миграция, штрафы</small></div></button>
+      <button class="kb-link" data-topic="hk"><span class="i">🧺</span><div>Стандарты Хаускипинга<small>Цвета, 3 стука, DND, химия</small></div></button>
+      <button class="kb-link" data-topic="lf"><span class="i">🔐</span><div>Протокол Lost &amp; Found<small>Опись, пломба, сроки хранения</small></div></button>
+    </nav>
+    <div>
+
+      <!-- FRONT -->
+      <div class="kb-topic active" id="kb-front">
+        <div class="card kb-head"><div class="eyebrow">Раздел 1</div><h2>🛎️ Скрипты Ресепшн</h2><p>Как встречать, продавать и гасить конфликты так, чтобы гость уехал лояльным.</p></div>
+        <details class="acc" open><summary>⏱ Правило 3 секунд: встреча гостя<span class="ar">›</span></summary><div class="acc-body">
+          <p>За 3 секунды гость должен понять: его увидели, ему рады, им займутся.</p>
+          <ul>
+            <li><b>Вы свободны</b> — поднять голову, улыбнуться, выпрямиться, сделать полшага к стойке.<span class="say">«Добрый день! Добро пожаловать в наш отель. Вы к нам на заселение?»</span></li>
+            <li><b>Вы заняты другим гостем</b> — взгляд, кивок, открытая ладонь: «вижу вас».<span class="say">«Добрый день! Одну минуту — я сейчас к вам подойду».</span>Переходя ко второму гостю — благодарность, а не извинение: <span class="say">«Спасибо за ожидание! Слушаю вас».</span></li>
+            <li><b>Вы говорите по телефону</b> — живой гость у стойки приоритетнее звонка: <span class="say">«Позвольте, я перезвоню вам через пять минут?»</span></li>
+            <li><b>Повторный гость</b> — узнать и напомнить о предпочтениях: <span class="say">«Анна Сергеевна, рады снова видеть вас! Я уже подобрала номер подальше от лифта».</span></li>
+            <li><b>Гость с багажом и детьми</b> — выйти из-за стойки (если есть второй администратор), предложить присесть и воду детям.</li>
+          </ul>
+          <span class="warn">Незамеченный гость начинает раздражаться через 30 секунд. Замеченный спокойно ждёт 3–4 минуты.</span>
+        </div></details>
+        <details class="acc"><summary>📞 Телефонное бронирование<span class="ar">›</span></summary><div class="acc-body">
+          <ol>
+            <li>Ответ не позже 3-го гудка: «Отель „…“, добрый день, администратор Мария. Чем могу помочь?»</li>
+            <li>На «сколько стоит?» — сначала уточнить даты, число гостей и цель поездки. Назвать цену и замолчать — ошибка новичка.</li>
+            <li>Вилка «основное + лучшее»: базовый номер, затем улучшенный с конкретными отличиями. Вопрос: «Какой вариант вам ближе?»</li>
+            <li>«Дорого» — показать, что входит в цену, предложить невозвратный тариф.</li>
+            <li>«Я подумаю» — предварительная бронь до оговорённого времени. О дефиците — только если это правда.</li>
+            <li>Обязательно проговорить условия гарантии и отмены — это обязательная информация по Правилам (ПП РФ № 1912).</li>
+          </ol>
+        </div></details>
+        <details class="acc"><summary>📈 Upsell и Cross-sell<span class="ar">›</span></summary><div class="acc-body">
+          <p><b>Upsell (номер выше категорией)</b> — после подтверждения брони и до оплаты, только если есть свободные номера на весь срок и гость не спешит. Предлагается <b>одна</b> опция с конкретными выгодами и доплатой за ночь.</p>
+          <span class="say">«Вы у нас на три ночи — могу предложить „Делюкс“ на последнем этаже: панорамное окно на реку и ванна. Доплата 1 500 рублей за ночь. Показать фото?»</span>
+          <p>Отказ принимается сразу и с улыбкой, предложение не повторяется. Апсейл, проданный обманом, не засчитывается и является нарушением.</p>
+          <p><b>Cross-sell</b>: завтрак (выгода при оплате сейчас), парковка, СПА с конкретным слотом времени, ранний заезд и поздний выезд.</p>
+          <span class="warn">Плата за ранний заезд — не больше половины суток, если период не больше 12 часов (ПП РФ № 1912, п. 33).</span>
+        </div></details>
+        <details class="acc"><summary>🧯 Конфликт по технике LAST<span class="ar">›</span></summary><div class="acc-body">
+          <div class="last">
+            <div><b>L</b><span>Listen — выслушать, не перебивать, записать ключевые слова, пересказать</span></div>
+            <div><b>A</b><span>Apologize — извиниться от лица отеля, без оправданий</span></div>
+            <div><b>S</b><span>Solve — решение со сроком и выбором для гостя</span></div>
+            <div><b>T</b><span>Thank — поблагодарить, что сообщил, и перезвонить через 15 минут</span></div>
+          </div>
+          <span class="say">«Предлагаю так: я прямо сейчас переселяю вас в номер 508 — он проверен супервайзером. Или горничная приведёт ваш номер в порядок за 20 минут. Как вам удобнее? Пока — кофе в лобби-баре за наш счёт».</span>
+          <span class="warn">Запрещено: «Это не я убирала», «Горничная новенькая», «Странно, номер проверяли», «Ну, бывает», «Вам показалось».</span>
+          <p>После: звонок через 15 минут, запись в лог-бук, номер — статус OOS до повторной уборки и проверки.</p>
+        </div></details>
+        <details class="acc"><summary>🌙 Шум, агрессия, овербукинг<span class="ar">›</span></summary><div class="acc-body">
+          <p><b>Шум после 23:00</b> — ступени: вежливый звонок в номер → лично с охранником → старший смены с предупреждением о полиции → вызов полиции (протокол по региональному закону о тишине). Соседу — перезвонить.</p>
+          <p><b>Агрессия</b> — не повышать голос, стойка между вами, руки на виду, вызвать охрану, говорить тише гостя, обозначить границу. Не трогать гостя и не выходить к нему в одиночку. Угроза жизни — 102 / 112.</p>
+          <p><b>Овербукинг</b> — стажёр сообщает старшему и не говорит гостю «номеров нет». Переселение в партнёрский отель (walk) — за счёт отеля, с такси и компенсацией: отказ от договора возможен только при полном возмещении убытков (ПП РФ № 1912, п. 37).</p>
+        </div></details>
+        <details class="acc"><summary>🔒 Конфиденциальность и ключи<span class="ar">›</span></summary><div class="acc-body">
+          <span class="say">«Я не могу подтвердить или опровергнуть проживание гостей — это требование закона о персональных данных. Оставьте имя и телефон: если такой гость у нас есть, мы передадим сообщение».</span>
+          <p>Ключ без идентификации не выдаётся никогда. Номер вслух не называть, кто в нём живёт — не подтверждать. Нет документа — подняться к номеру вместе с охраной, паспорт предъявляется внутри.</p>
+          <span class="warn">Цена размещения одинакова для всех гостей (ПП РФ № 1912, п. 4). Скидка «по симпатии» и заселение «мимо кассы» — нарушения.</span>
+        </div></details>
+      </div>
+
+      <!-- LAW -->
+      <div class="kb-topic" id="kb-law">
+        <div class="card kb-head"><div class="eyebrow">Раздел 2</div><h2>⚖️ Юридический щит</h2><p>Что требует закон при заселении и сколько стоит ошибка для отеля и для вас лично.</p></div>
+        <details class="acc" open><summary>🪪 Документы граждан РФ<span class="ar">›</span></summary><div class="acc-body">
+          <ol>
+            <li>Паспорт гражданина РФ.</li>
+            <li>Паспорт гражданина СССР — на практике недействителен, звать старшего.</li>
+            <li>Заграничный паспорт гражданина РФ.</li>
+            <li>Временное удостоверение личности (форма № 2П).</li>
+            <li>Удостоверение военнослужащего — в периоды мобилизации и военного положения.</li>
+            <li><b>Водительское удостоверение РФ</b> — только при отсутствии документов из п. 1–5.</li>
+            <li>Цифровые способы, если сервис подключён: ЕБС, Госуслуги, МАКС (с 01.09.2026 обязателен для отелей больше 50 номеров).</li>
+          </ol>
+          <span class="warn">Не принимаются: копии (даже нотариальные), фото паспорта в телефоне, студенческий, пропуск, СНИЛС, просроченный паспорт.</span>
+          <p>Отказ в заселении из-за отсутствия «именно внутреннего паспорта» при наличии загранпаспорта или прав — нарушение (ПП РФ № 1912, п. 18–19).</p>
+        </div></details>
+        <details class="acc"><summary>🌍 Иностранные гости<span class="ar">›</span></summary><div class="acc-body">
+          <ul>
+            <li>Паспорт иностранного гражданина или иной признаваемый документ (ПП РФ № 1912, п. 22).</li>
+            <li>Обязательно проверить <b>миграционную карту</b> и сведения о въезде — ошибки в её номере главная причина возврата уведомлений.</li>
+            <li>Граждане Беларуси при въезде из Беларуси миграционную карту не оформляют, но уведомление на них подаётся.</li>
+            <li>Уведомление о прибытии — <b>в течение 1 рабочего дня</b>. ФИО в PMS — буква в букву по документу.</li>
+            <li>Иностранец до 18 лет без взрослого не заселяется (п. 23).</li>
+          </ul>
+        </div></details>
+        <details class="acc"><summary>🧒 Дети и подростки<span class="ar">›</span></summary><div class="acc-body">
+          <div class="tbl"><table>
+            <tr><th>Ситуация</th><th>Документы</th><th>Согласие родителей</th></tr>
+            <tr><td>До 14 лет с родителем</td><td>Свидетельство о рождении + документ родителя</td><td>Не нужно</td></tr>
+            <tr><td>До 14 лет с бабушкой, тренером</td><td>Свидетельство о рождении + документ сопровождающего</td><td><b>Обязательно письменное</b></td></tr>
+            <tr><td>14–18 лет с сопровождающим</td><td>Паспорт подростка + документ взрослого</td><td><b>Обязательно</b></td></tr>
+            <tr><td>14–18 лет один</td><td>Паспорт подростка</td><td><b>Обязательно</b></td></tr>
+            <tr><td>До 14 лет один</td><td>—</td><td>Заселение невозможно</td></tr>
+          </table></div>
+          <p>Форму согласия утверждает отель. Нотариальное заверение Правила не требуют. Основание: ПП РФ № 1912, п. 20–21.</p>
+        </div></details>
+        <details class="acc"><summary>🚨 Штрафы за миграционный и регистрационный учёт<span class="ar">›</span></summary><div class="acc-body">
+          <div class="tbl"><table>
+            <tr><th>Нарушение</th><th>Статья КоАП РФ</th><th>Штраф отелю</th></tr>
+            <tr><td>Иностранец: просрочка уведомления на 1 рабочий день</td><td>18.9.1 ч. 1</td><td>80 000–100 000 ₽ <b>за каждого</b></td></tr>
+            <tr><td>Иностранец: повторная такая просрочка</td><td>18.9.1 ч. 2</td><td>160 000–200 000 ₽ за каждого</td></tr>
+            <tr><td>Иностранец: просрочка больше 1 рабочего дня</td><td>18.9.1 ч. 3</td><td><b>400 000–500 000 ₽ за каждого</b></td></tr>
+            <tr><td>Гражданин РФ: просрочка регистрации до 1 суток</td><td>19.15.3</td><td>Предупреждение или 20 000–30 000 ₽ (Москва, СПб — 25 000–40 000 ₽)</td></tr>
+            <tr><td>Гражданин РФ: повторно</td><td>19.15.3</td><td>40 000–60 000 ₽ (Москва, СПб — 50 000–70 000 ₽)</td></tr>
+            <tr><td>Гражданин РФ: просрочка больше 1 суток</td><td>19.15.3</td><td><b>250 000–750 000 ₽ (Москва, СПб — 300 000–800 000 ₽)</b></td></tr>
+          </table></div>
+          <span class="warn">Сотруднику: выговор, при штрафе для отеля — материальная ответственность в пределах среднего месячного заработка (ст. 241 ТК РФ), при повторе — увольнение.</span>
+        </div></details>
+        <details class="acc"><summary>💳 Касса, деньги, персональные данные<span class="ar">›</span></summary><div class="acc-body">
+          <ul>
+            <li><b>Расчёт без ККТ</b> — ст. 14.5 ч. 2 КоАП: отелю ¾–1 суммы, не менее 30 000 ₽; должностному лицу — не менее 10 000 ₽.</li>
+            <li><b>Предавторизация депозита</b> — деньги блокируются, чек не пробивается: расчёта нет.</li>
+            <li><b>Незаезд</b> — удержание не больше стоимости суток (ПП РФ № 1912, п. 16).</li>
+            <li><b>Утечка ПДн</b> — ст. 13.11 КоАП (вплоть до оборотных штрафов); лично сотруднику — ст. 272.1 УК РФ.</li>
+            <li><b>Курение в номере</b> — штраф по ст. 6.24 КоАП выписывает только полиция. Отель вправе взыскать договорную плату за чистку, если она есть в подписанных правилах проживания.</li>
+          </ul>
+        </div></details>
+        <details class="acc"><summary>🚪 Когда можно отказать в заселении<span class="ar">›</span></summary><div class="acc-body">
+          <ol>
+            <li>Нет свободных номеров по заявке.</li>
+            <li>Нет допустимого документа, а для несовершеннолетнего — согласия.</li>
+            <li>Гость отказывается соблюдать правила проживания.</li>
+            <li>Гость отказывается оплатить или гарантировать оплату.</li>
+            <li>Явная угроза безопасности.</li>
+          </ol>
+          <p>Отказ сообщает старший смены, а не стажёр. Договор публичный (ст. 426 ГК РФ): отказ «по внешности» или «не понравился» запрещён.</p>
+        </div></details>
+      </div>
+
+      <!-- HK -->
+      <div class="kb-topic" id="kb-hk">
+        <div class="card kb-head"><div class="eyebrow">Раздел 3</div><h2>🧺 Стандарты Хаускипинга</h2><p>Санитария, безопасность и этикет на этаже. Основа — СП 2.1.4284-26 и внутренние стандарты отеля.</p></div>
+        <details class="acc" open><summary>🎨 Цветовая кодировка микрофибры<span class="ar">›</span></summary><div class="acc-body">
+          <div class="colors">
+            <div class="cz"><div class="sw" style="background:#e04848"></div><b>Красный</b><span>Унитаз, биде, писсуар, пол вокруг. Нигде больше.</span></div>
+            <div class="cz"><div class="sw" style="background:#e8c43a"></div><b>Жёлтый</b><span>Раковина, ванна, душ, плитка, смесители.</span></div>
+            <div class="cz"><div class="sw" style="background:#3d7fe0"></div><b>Синий</b><span>Пыль и мебель в комнате, ручки, пульт.</span></div>
+            <div class="cz"><div class="sw" style="background:#36b56f"></div><b>Зелёный</b><span>Зеркала и стёкла.</span></div>
+          </div>
+          <ul>
+            <li>Одна салфетка — одна зона — один номер.</li>
+            <li>Отдельная пара перчаток для санузла; перед чистым бельём — новая пара.</li>
+            <li>Стаканы в санузле не моются: меняются на чистые из посудомоечной машины.</li>
+          </ul>
+          <span class="warn">Маркировка инвентаря и отдельный комплект для туалетов — требование СП 2.1.4284-26, п. 90. Нарушение кодировки — выговор, повтор — увольнение.</span>
+        </div></details>
+        <details class="acc"><summary>✊ Алгоритм входа: 3 стука<span class="ar">›</span></summary><div class="acc-body">
+          <div class="tbl"><table>
+            <tr><th>Время</th><th>Действие</th></tr>
+            <tr><td>0 с</td><td>3 стука костяшками: «Горничная!»</td></tr>
+            <tr><td>5–10 с</td><td>Ждать, прислушаться</td></tr>
+            <tr><td>10–15 с</td><td>Ещё 3 стука: «Горничная!» (для иностранцев — «Housekeeping!»)</td></tr>
+            <tr><td>25–30 с</td><td>Открыть дверь на 10–15 см: «Горничная! Можно войти?»</td></tr>
+            <tr><td>Гость в душе, спит, не одет</td><td>«Извините!» — немедленно выйти и закрыть дверь</td></tr>
+            <tr><td>Тишина</td><td>Войти, дверь открыта, тележка в проёме, табличка «Идёт уборка»</td></tr>
+          </table></div>
+        </div></details>
+        <details class="acc"><summary>🚫 Табличка DND («Не беспокоить»)<span class="ar">›</span></summary><div class="acc-body">
+          <ol>
+            <li>Номер с DND не открывается и не простукивается.</li>
+            <li>В листе — время, когда видна табличка; сообщить супервайзеру.</li>
+            <li>В 14:00 ресепшн звонит в номер и предлагает удобное время уборки.</li>
+            <li>Нет ответа — под дверь карточка с телефоном ресепшн.</li>
+            <li><b>DND больше 24 часов без контакта</b> — проверка состояния гостя: старший смены или супервайзер с охраной стучат, называют себя и входят с фиксацией времени и свидетелей.</li>
+          </ol>
+          <span class="warn">Риск для жизни гостя важнее его просьбы не беспокоить. Вход в одиночку — запрещён.</span>
+        </div></details>
+        <details class="acc"><summary>🧼 Санитарная кратность (СП 2.1.4284-26)<span class="ar">›</span></summary><div class="acc-body">
+          <ul>
+            <li>Занятые номера — уборка ежедневно и после выезда (п. 84).</li>
+            <li>Ежедневная дезинфекция ванн, сидений унитазов и ручек (п. 87); унитазы — после каждого выезда (п. 88).</li>
+            <li>Постельное бельё — не реже 1 раза в неделю, полотенца — 2 раза в неделю (п. 93).</li>
+            <li>Нарушения — ст. 6.4 КоАП: юрлицу 10 000–20 000 ₽ или приостановление до 90 суток.</li>
+          </ul>
+        </div></details>
+        <details class="acc"><summary>🧪 Химия и тревожные находки<span class="ar">›</span></summary><div class="acc-body">
+          <span class="warn">Кислотное средство никогда не смешивается с хлорсодержащим — выделяется токсичный газ хлор. Не наносить кислоту на мрамор и натуральный камень.</span>
+          <ul>
+            <li><b>Тёмные точки на швах матраса</b> (клопы) — не трогать бельё дальше, супервайзер немедленно, номер OOO до дезинсекции.</li>
+            <li><b>Следы курения</b> — фото, супервайзер, номер OOS на озонацию.</li>
+            <li><b>Неисправность</b> — сообщить инженеру через ресепшн; горничная сама не ремонтирует.</li>
+          </ul>
+        </div></details>
+        <details class="acc"><summary>🤝 Этикет на этаже<span class="ar">›</span></summary><div class="acc-body">
+          <ul>
+            <li><b>Мастер-карта</b> — горничная никогда не открывает номер по просьбе человека в коридоре. Доступ — только через ресепшн.<span class="say">«Я не могу открыть номер — это правило безопасности для всех гостей. Сейчас сама позвоню на ресепшн».</span></li>
+            <li><b>Гость вернулся во время уборки</b> — прекратить работу, дать выбор со сроком. Дверь открыта, пока вы в номере вместе.</li>
+            <li><b>Деньги, подарки, приглашения</b>: <span class="say">«Спасибо, но я на работе. Хорошего вам дня!»</span>Платные услуги — только через кассу.</li>
+            <li><b>Обвинение в краже</b> — не спорить, не обыскиваться при госте, вызвать супервайзера и администратора, оставаться на этаже.</li>
+          </ul>
+        </div></details>
+      </div>
+
+      <!-- LOST & FOUND -->
+      <div class="kb-topic" id="kb-lf">
+        <div class="card kb-head"><div class="eyebrow">Раздел 4</div><h2>🔐 Протокол Lost &amp; Found</h2><p>Отель отвечает за сохранность вещей гостя (ПП РФ № 1912, п. 38; ст. 925 ГК РФ). Порядок хранения забытых вещей устанавливает отель (п. 35).</p></div>
+        <details class="acc" open><summary>📝 Алгоритм фиксации находки<span class="ar">›</span></summary><div class="acc-body">
+          <ol>
+            <li>Не уносить в карман и не оставлять на тележке. Рация: «Супервайзер, 412, забытые вещи».</li>
+            <li>Гость ещё в здании — сразу на ресепшн, передать под роспись.</li>
+            <li>Гость уехал — опись <b>в присутствии свидетеля</b>; для ценностей — ещё и охрана.</li>
+            <li>Опись: дата, время, номер, место находки, кто нашёл, описание (цвет, марка, приметы; деньги — сумма купюрами), подписи.</li>
+            <li>Упаковка: прозрачный пакет или конверт, <b>пломба</b> (наклейка с номером или подпись на линии склейки).</li>
+            <li>Бирка: номер записи в журнале, дата, номер комнаты, ФИО гостя.</li>
+            <li>Запись в Журнал забытых вещей.</li>
+            <li>Ценности, документы, деньги, электроника — сейф ресепшн; остальное — запираемый шкаф.</li>
+            <li>Уведомить гостя в течение смены.</li>
+          </ol>
+          <span class="say">«Добрый день, Александр Петрович! После вашего выезда мы нашли в номере чёрное зарядное устройство. Заберёте сами или отправить курьером за ваш счёт?»</span>
+        </div></details>
+        <details class="acc"><summary>⏳ Сроки хранения<span class="ar">›</span></summary><div class="acc-body">
+          <div class="tbl"><table>
+            <tr><th>Категория</th><th>Срок</th><th>Дальше</th></tr>
+            <tr><td>Документы (паспорт, права, карты)</td><td>Уведомить немедленно</td><td>Паспорта — в МВД в течение 3 рабочих дней; банковские карты — до 1 месяца, затем уничтожить по акту</td></tr>
+            <tr><td>Деньги, ценности, электроника</td><td>6 месяцев</td><td>Сейф; владелец не найден — уведомление полиции о находке (ст. 227 ГК РФ)</td></tr>
+            <tr><td>Личные вещи</td><td>3 месяца</td><td>Утилизация или благотворительность по акту комиссии</td></tr>
+            <tr><td>Скоропорт, открытые напитки</td><td>Не хранятся</td><td>Утилизация в конце смены с записью</td></tr>
+            <tr><td>Закрытый алкоголь, продукты</td><td>До 7 суток</td><td>Утилизация по акту; персоналу не передаётся</td></tr>
+            <tr><td>Лекарства</td><td>До 7 суток</td><td>Приоритет связи с гостем</td></tr>
+            <tr><td>Опасные предметы</td><td>—</td><td>Не трогать: охрана и полиция немедленно</td></tr>
+          </table></div>
+        </div></details>
+        <details class="acc"><summary>🤲 Выдача владельцу<span class="ar">›</span></summary><div class="acc-body">
+          <ol>
+            <li>Только гостю, который проживал, по документу, удостоверяющему личность, или представителю по доверенности.</li>
+            <li>Гость описывает вещь <b>до</b> того, как её покажут.</li>
+            <li>Пломба вскрывается при госте, сверка с описью, подпись в журнале.</li>
+            <li>Курьер — по письменной заявке гостя и за его счёт.</li>
+          </ol>
+        </div></details>
+        <details class="acc"><summary>⛔ Ошибки, которые ведут к увольнению<span class="ar">›</span></summary><div class="acc-body">
+          <ul>
+            <li>«Подумала, что вещь выброшенная».</li>
+            <li>Взяла себе — «никто не придёт».</li>
+            <li>Отдала знакомому гостя без документа.</li>
+            <li>Вскрыла пломбу без гостя.</li>
+            <li>Сфотографировала документы гостя на личный телефон.</li>
+          </ul>
+          <span class="warn">Хищение, включая забытые вещи, — увольнение и ст. 158 УК РФ (при мелкой стоимости — ст. 7.27 КоАП).</span>
+        </div></details>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="foot">Академия Гостеприимства · Сценарии ресепшн и хаускипинга · Практика по стандарту гостиничного сервиса</div>
+</main>
+
+<!-- FEEDBACK MODAL -->
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= AUDIO ENGINE (Web Audio API) ================= */
+var Sound = (function(){
+  var ctx = null, master = null, muted = false;
+  try { muted = localStorage.getItem("ha_muted") === "1"; } catch(e) {}
+  function init(){
+    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
+  }
+  function tone(freq, dur, type, vol, delay, slideTo){
+    if (!ctx || muted) return;
+    var t = ctx.currentTime + (delay || 0);
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(dur, vol, f1, f2, delay){
+    if (!ctx || muted) return;
+    var t = ctx.currentTime + (delay || 0), len = Math.floor(ctx.sampleRate * dur);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(f1, t); bp.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t + dur + 0.05);
+  }
+  return {
+    init: init,
+    isMuted: function(){ return muted; },
+    toggle: function(){ muted = !muted; try { localStorage.setItem("ha_muted", muted ? "1" : "0"); } catch(e) {} return muted; },
+    click: function(){ tone(1400, 0.035, "square", 0.05); tone(700, 0.05, "triangle", 0.08, 0.01); },
+    tap: function(){ tone(620, 0.07, "sine", 0.12, 0, 880); },
+    page: function(){ tone(440, 0.05, "triangle", 0.08); tone(660, 0.07, "triangle", 0.07, 0.04); },
+    hint: function(){ [784, 988, 1319].forEach(function(f, i){ tone(f, 0.16, "sine", 0.08, i * 0.07); }); },
+    fanfare: function(big){
+      var n = [523.25, 659.25, 783.99, 1046.5];
+      n.forEach(function(f, i){ tone(f, 0.18, "triangle", 0.18, i * 0.09); tone(f * 2, 0.12, "sine", 0.04, i * 0.09); });
+      var end = n.length * 0.09;
+      n.forEach(function(f){ tone(f, big ? 0.9 : 0.5, "triangle", 0.1, end); });
+      if (big) [1318.5, 1568, 2093].forEach(function(f, i){ tone(f, 0.25, "sine", 0.07, end + 0.25 + i * 0.1); });
+    },
+    warn: function(){ tone(560, 0.16, "sine", 0.2, 0, 470); tone(440, 0.26, "sine", 0.18, 0.17, 330); },
+    alarm: function(){
+      for (var i = 0; i < 3; i++) { tone(880, 0.13, "sawtooth", 0.09, i * 0.28); tone(587, 0.13, "sawtooth", 0.09, i * 0.28 + 0.14); }
+      tone(110, 0.6, "square", 0.06, 0);
+    },
+    next: function(){ noise(0.32, 0.22, 600, 4200); tone(660, 0.08, "sine", 0.08, 0.2, 990); },
+    streak: function(){ [880, 1175, 1568].forEach(function(f, i){ tone(f, 0.1, "square", 0.05, i * 0.06); }); },
+    fail: function(){ [392, 349, 311, 262].forEach(function(f, i){ tone(f, 0.32, "sawtooth", 0.08, i * 0.26); }); tone(65, 1.2, "sine", 0.2, 0.9); }
+  };
+})();
+function haptic(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch(e) {} }
+
+/* ================= CONTENT ================= */
+var WHO = {
+  g:{n:"Гость", i:"🧳"}, t:{n:"Гость-подросток", i:"🎒"}, f:{n:"Иностранный гость", i:"🌍"},
+  n:{n:"Сосед из 407 (звонок)", i:"📞"}, p:{n:"Звонок на ресепшн", i:"☎️"},
+  m:{n:"Горничная (рация)", i:"📻"}, c:{n:"Коллега", i:"🧹"}, x:{n:"Обстановка", i:"📍"}
+};
+var ROLES = [
+  {id:"front", ic:"🛎️", t:"Ресепшн", d:"Дневная смена СПиР: заселение, документы, касса, конфликты.", n:10},
+  {id:"hk", ic:"🧺", t:"Хаускипинг", d:"Смена горничной: вход в номер, санитария, Lost & Found, этикет.", n:10},
+  {id:"mix", ic:"🏨", t:"Весь отель", d:"Микс ресепшн и этажа — финальная аттестация.", n:12}
+];
+var STATUS = [{min:0, t:"Стажёр"}, {min:150, t:"Младший администратор"}, {min:400, t:"Профи"}];
+
+var DB = [
+/* ---------- FRONT ---------- */
+{ id:"docs", role:"front", kb:"law", place:"Ресепшн · 14:05 · заезд", mood:"🙂 Спокоен, немного смущён", risk:"Бронь оплачена, есть только права",
+  title:"Заселение по водительским правам",
+  ctx:"Командированный Андрей Сергеев прилетел ранним рейсом. Паспорт остался в другой куртке, при себе — российское водительское удостоверение. За ним очередь из двух гостей.",
+  lines:[["g","Добрый день! Бронь на Сергеева. Паспорт остался дома — вот права. Заселите?"]],
+  s:"«Конечно, Андрей Викторович. Раз других документов нет, оформлю вас по водительскому удостоверению — сверю фото и данные, это минута».",
+  i:"«Давайте так: пришлите мне фото паспорта в мессенджер — по нему и заселю, это надёжнее прав».",
+  e:"«Без паспорта не заселяем. Езжайте домой за документом — правила есть правила».",
+  fs:"Российское водительское удостоверение принимается, когда у гостя нет документов из п. 1–5 перечня. Проверка: лицо, срок, данные в PMS буква в букву.",
+  fi:"Фото паспорта в телефоне и скриншоты — не документ. Вдобавок паспортные данные гостя уходят в ваш личный мессенджер.",
+  li:"ПП РФ № 1912, п. 18–19 (перечень документов). 152-ФЗ и ст. 13.11 КоАП РФ — обработка ПДн вне утверждённой процедуры.",
+  fe:"Отказ при наличии допустимого документа — незаконный отказ в услуге: гость уходит к конкуренту и пишет жалобу.",
+  le:"ПП РФ № 1912, п. 12, 18–19; ст. 426 ГК РФ (публичный договор). Убытки гостя и штраф 50% по ст. 13 ЗоЗПП. Сотруднику — выговор.",
+  sop:"«Российское национальное водительское удостоверение — только при отсутствии документов из пунктов 1–5. Отказ в заселении из-за отсутствия „именно внутреннего паспорта“ при наличии загранпаспорта или водительского удостоверения — нарушение».", ref:"Стандарт п. 2.2.4" },
+
+{ id:"noise", role:"front", kb:"front", place:"Ресепшн · 23:20 · пятница", mood:"😤 Сосед на взводе", risk:"В 409 — компания из 5 человек",
+  title:"Ночной шум соседей",
+  ctx:"Сосед звонит уже на нервах: проснулся ребёнок. В 409 — компания после банкета, слышны музыка и смех. Охранник на посту в лобби.",
+  lines:[["n","Это 407! За стеной в 409 музыка и крики, ребёнок не может уснуть!"]],
+  s:"Поблагодарить соседа, пообещать перезвонить через 10 минут и позвонить в 409: «Простите за беспокойство, у нас после 23:00 время тишины — могу попросить сделать потише?»",
+  i:"Извиниться перед соседом, предложить беруши и пообещать разобраться с 409 утром, «когда гости успокоятся».",
+  e:"Подняться в 409 одной, колотить в дверь и кричать: «Вы выселены! Собирайте вещи, или вызову наряд!»",
+  fs:"Эскалация по ступеням: вежливый звонок → лично с охранником → старший смены → полиция. Большинство гостей исправляется после первого звонка. Соседу обязательно перезвонить.",
+  fi:"Звучит заботливо, но жалоба не отработана: сосед не спит до утра, отель получает плохой отзыв.",
+  li:"Стандарт 2.4.8, ч. А. Нарушение тишины — региональный закон (в Москве — Закон г. Москвы от 12.07.2002 № 42): отель фиксирует и реагирует сразу.",
+  fe:"Выход к нетрезвой компании в одиночку — риск для жизни. Угроза выселением — превышение полномочий: расторжение договора решает только управляющий.",
+  le:"Стандарт 2.4.8, ч. В: «Не выходить к гостю из-за стойки в одиночку». Оскорбление — ст. 5.61 КоАП РФ; реестр 4.1 п. 9 — увольнение.",
+  sop:"«Звонок в шумный номер (первое предупреждение): „…у нас после 23:00 время тишины, и соседние номера уже отдыхают. Могу попросить вас сделать музыку потише?“ Тон: доброжелательный, на „мы“, без угроз».", ref:"Скрипт 2.4.8" },
+
+{ id:"key", role:"front", kb:"front", place:"Ресепшн · 01:10", mood:"😠 Раздражён, давит", risk:"Ночь, документов нет",
+  title:"«Пустите в 304, я там живу!»",
+  ctx:"Лобби пустое. Мужчина в домашней одежде уверяет, что живёт в 304 и потерял карту. Лицо кажется знакомым, но заселяла его другая смена.",
+  lines:[["g","Я потерял ключ. Пустите в 304! Документы в номере. Вы что, меня не помните?"]],
+  s:"«Конечно, помогу. На чьё имя оформлен номер?» Сверить с PMS, задать контрольные вопросы по брони и подняться вместе с охранником: паспорт в номере — и сразу новый ключ.",
+  i:"«Да, вы вроде вечером заселялись. Держите новую карту в 304, только больше не теряйте!»",
+  e:"«В 304 у нас Петров Игорь — это вы? Ну раз кивнули — держите ключ».",
+  fs:"Ключ без идентификации не выдаётся никогда. Аргумент для гостя: «Точно так же я не дам ключ от вашего номера никому, кто просто назовёт вашу фамилию».",
+  fi:"«Вроде знакомое лицо» — не идентификация. Это самая частая схема краж из номеров.",
+  li:"Реестр 4.1 п. 5: выдача ключа без идентификации — выговор и лишение премии, при последствиях — увольнение. Отель отвечает за вещи гостя: ПП РФ № 1912, п. 38; ст. 925 ГК РФ.",
+  fe:"Двойной провал: вы раскрыли постороннему, кто живёт в номере, и сами пустили его туда.",
+  le:"Разглашение ПДн — ст. 13.11 КоАП РФ (отелю), ст. 272.1 УК РФ (лично). Номер — жилище (примечание к ст. 139 УК РФ). При краже — ответственность отеля по ст. 925 ГК РФ.",
+  sop:"«Ключ без идентификации не выдаётся никогда, даже если человек „точно похож“. Не называть номер вслух повторно, не подтверждать, кто в нём живёт».", ref:"Скрипт 2.4.7" },
+
+{ id:"smoke", role:"front", kb:"law", place:"Ресепшн · 11:50 · выезд", mood:"😒 Торопится, отрицает", risk:"Такси ждёт, есть фото пепла",
+  title:"Запах табака при выезде",
+  ctx:"Пик выездов. Горничная по рации сообщает о следах курения в номере для некурящих. Такси гостя уже у входа. В правилах проживания, подписанных при заезде, указана плата за озонацию.",
+  lines:[["m","Ресепшн, выезд 512 — номер для некурящих. Пепел на балконе, сильный запах табака."],["g","Я не курил. Давайте быстрее, у меня такси."]],
+  s:"Зафиксировать: фото, описание в акте, журнал датчика дыма. Спокойно сообщить гостю и выставить плату за озонацию по подписанным правилам проживания. Спор — к менеджеру.",
+  i:"«По КоАП 6.24 за курение штраф — я выписываю вам 1 500 ₽ и добавляю в счёт».",
+  e:"Списать с карты 10 000 ₽ сверх депозита без согласия и при очереди громко назвать гостя вруном.",
+  fs:"Отель взыскивает не «штраф», а договорную плату за внеплановую чистку — при наличии доказательств и подписанных правил проживания.",
+  fi:"Звучит «по закону», но штраф по ст. 6.24 КоАП выписывает только полиция. Администратор не вправе «штрафовать».",
+  li:"КоАП РФ ст. 6.24 (протокол — полиция). Навязанная плата — ПП РФ № 1912, п. 30; ст. 16 ЗоЗПП; ст. 14.8 ч. 2 КоАП РФ.",
+  fe:"Деньги сверх авторизованного депозита без согласия гостя не удерживаются. Публичное обвинение — оскорбление и скандал в отзывах.",
+  le:"Стандарт 2.3: «Не удерживать без согласия гостя деньги с карты сверх авторизованного депозита». Ст. 16 ЗоЗПП; ст. 5.61 КоАП РФ.",
+  sop:"«Отель вправе взыскать договорную плату за внеплановую химчистку / озонирование, если она прописана в правилах проживания и гость с ними ознакомлен под подпись. Фиксация: фото окурков, пепла, запах — описание в акте, детектор дыма».", ref:"Стандарт п. 2.3" },
+
+{ id:"over", role:"front", kb:"front", place:"Ресепшн · 22:30", mood:"🧐 Устал после перелёта", risk:"Задвоение брони с OTA",
+  title:"Гарантированная бронь, а номера нет",
+  ctx:"Гость с оплаченной гарантированной бронью стоит у стойки. В PMS нет ни одного свободного номера его категории. Старший смены в бэк-офисе.",
+  lines:[["g","Бронь гарантирована и оплачена. Почему вы так долго смотрите в экран?"]],
+  s:"Не говорить «номеров нет». Сразу — старшему смены: он предлагает готовое решение — партнёрский отель не ниже категории за наш счёт, такси туда и обратно, номер на завтра и ужин в качестве извинения.",
+  i:"«Небольшая задержка — подождите в лобби пару часов. Вдруг кто-то не заедет, тогда и заселю».",
+  e:"«Номеров нет. Это сайт накосячил — с ним и разбирайтесь».",
+  fs:"Честность → признание ответственности → готовое решение → компенсация → согласие гостя. Решение о переселении (walk) принимает только старший смены.",
+  fi:"Гость с гарантированной бронью не должен сидеть в лобби в надежде на чужой незаезд.",
+  li:"ПП РФ № 1912, п. 16 и 37; стандарт 2.4.9: «Гость не должен ждать, пока ищут вариант».",
+  fe:"Отказ от договора без возмещения убытков — прямое нарушение Правил. За ошибку OTA перед гостем отвечает отель.",
+  le:"ПП РФ № 1912, п. 37 — отказ только при полном возмещении убытков. ЗоЗПП ст. 13 — штраф 50% по суду.",
+  sop:"«Отель вправе отказаться от исполнения договора только при полном возмещении убытков. Решение о переселении в другой отель (walk) принимает только старший смены или менеджер. Стажёр сообщает старшему, гостю не говорит „у нас нет номеров“».", ref:"Скрипт 2.4.9" },
+
+{ id:"phone", role:"front", kb:"front", place:"Ресепшн · 16:00 · телефон", mood:"📞 Настойчивый голос", risk:"Гость не разрешал соединять",
+  title:"«Соедините с Ивановым, он у вас живёт»",
+  ctx:"Звонит незнакомый мужчина, представляется коллегой. В профиле Иванова в PMS нет отметки «принимает звонки».",
+  lines:[["p","Здравствуйте! Соедините с Ивановым, он ведь у вас живёт? Я его коллега, очень срочно."]],
+  s:"«Я не могу подтвердить или опровергнуть проживание гостей — это требование закона о персональных данных. Оставьте имя и телефон: если такой гость у нас есть, мы передадим сообщение».",
+  i:"«Да, Иванов у нас, но номер комнаты назвать не могу — оставьте сообщение».",
+  e:"«Иванов? Да, 512-й. Записывайте его мобильный…»",
+  fs:"Фраза не выдаёт ни «да», ни «нет». Сообщение гость получит и сам решит, перезванивать ли.",
+  fi:"Вы уже подтвердили факт проживания — это персональные данные. Вежливая форма не спасает.",
+  li:"152-ФЗ; ст. 13.11 КоАП РФ. Стандарт 1.2.3 — фраза не должна выдавать ни «да», ни «нет».",
+  fe:"Номер комнаты и телефон незнакомцу — полноценная утечка ПДн и угроза безопасности гостя.",
+  le:"КоАП РФ ст. 13.11 (отелю — до миллионов рублей, при повторной утечке — оборотный штраф); УК РФ ст. 272.1 — лично; увольнение по пп. «в» п. 6 ч. 1 ст. 81 ТК РФ.",
+  sop:"«Я не могу подтвердить или опровергнуть проживание гостей — это требование закона о персональных данных. Если хотите, оставьте ваше имя и номер телефона: если такой гость у нас есть, мы передадим ему ваше сообщение».", ref:"Стандарт п. 1.2.3" },
+
+{ id:"cash", role:"front", kb:"law", place:"Ресепшн · 03:00 · ночь", mood:"😏 Уверен в себе", risk:"Вы одна, камеры над стойкой",
+  title:"«Налом в руку, без чека и паспорта»",
+  ctx:"Мужчина без багажа предлагает «договориться»: пара часов в номере, деньги в руку, без оформления. Утверждает, что «все так делают».",
+  lines:[["g","Мне на пару часов. Держи 3 000 наличкой — без чеков и паспортов."]],
+  s:"«Цена у нас одинакова для всех гостей. Оформлю номер по тарифу: документ, чек, регистрация — три минуты. Могу предложить невозвратный тариф — он ниже».",
+  i:"«Без паспорта не могу, но сделаю вам скидку 30% как ночному гостю — проведу как корректировку».",
+  e:"Взять наличные, выдать ключ, в PMS и кассу ничего не вносить.",
+  fs:"Любое заселение — через документ, PMS и ККТ. Снизить расходы гостя можно только тарифом, а не «скидкой по симпатии».",
+  fi:"Скидка «по симпатии» нарушает правило одинаковой цены, а самовольная «корректировка» — повод для выговора.",
+  li:"ПП РФ № 1912, п. 4 — цена одинакова для всех, кроме льгот по закону или локальному акту. Реестр 4.2.5 — выговор, лишение премии.",
+  fe:"Заселение мимо кассы — зона нулевой толерантности: увольнение и полная материальная ответственность.",
+  le:"КоАП РФ ст. 14.5 ч. 2 — отелю ¾–1 суммы расчёта, не менее 30 000 ₽; должностному лицу — не менее 10 000 ₽. Без регистрации — ст. 19.15.3 КоАП. Увольнение по п. 7 ч. 1 ст. 81 ТК РФ.",
+  sop:"«Заселение мимо кассы (наличные „себе“ без чека, без PMS; „почасовка“ за деньги на руки) — увольнение. Полная материальная ответственность».", ref:"Реестр 4.1, п. 4" },
+
+{ id:"minor", role:"front", kb:"law", place:"Ресепшн · 18:30", mood:"😊 Вежлив, уверен", risk:"Нет письменного согласия родителей",
+  title:"15-летний гость без родителей",
+  ctx:"Подросток приехал на соревнования раньше команды. Тренер будет только завтра. Деньги на карте есть, паспорт при себе.",
+  lines:[["t","Здрасте! Мне 15, вот паспорт. Тренер приедет завтра. Деньги есть!"]],
+  s:"«Помогу! Для заселения без взрослых нужно письменное согласие родителей по нашей форме. Давай свяжемся с ними, а пока подожди в лобби — налью чаю».",
+  i:"Позвонить маме, получить устное «да» по телефону и заселить.",
+  e:"Паспорт есть, деньги есть — заселить без вопросов.",
+  fs:"Подросток 14–18 лет без взрослого заселяется только с согласием родителей (законных представителей). Форму утверждает отель.",
+  fi:"Согласие должно быть письменным: данные родителя, ребёнка и отеля. Голос в трубке ничего не подтверждает.",
+  li:"ПП РФ № 1912, п. 20–21; стандарт 2.2.5. Сотруднику — выговор.",
+  fe:"Заселение несовершеннолетнего без согласия — грубое нарушение. При любом происшествии с ребёнком отвечать будет отель.",
+  le:"ПП РФ № 1912, п. 20–21; КоАП РФ ст. 14.4 / 14.8; проверка Роспотребнадзора, при последствиях для ребёнка — прокуратура.",
+  sop:"«14–18 лет — один, без взрослого: паспорт подростка. Обязательно согласие родителей (законных представителей)».", ref:"Стандарт п. 2.2.5" },
+
+{ id:"migr", role:"front", kb:"law", place:"Ресепшн · 20:15", mood:"🙂 Дружелюбен, торопится", risk:"Миграционная карта «в сумке»",
+  title:"Иностранец без миграционной карты",
+  ctx:"Гость из Германии заселяется на 2 ночи и спешит на деловой ужин. Паспорт дал, миграционную карту обещает «завтра».",
+  lines:[["f","Hello! I stay 2 nights. Migration card is in my bag — I give you tomorrow, OK?"]],
+  s:"Вежливо попросить миграционную карту при заселении, внести данные в PMS буква в букву и отправить уведомление о прибытии в течение 1 рабочего дня.",
+  i:"Заселить, а данные внести, когда гость донесёт карту «завтра-послезавтра».",
+  e:"Две ночи, платит наличными — заселить без внесения в PMS и без уведомления.",
+  fs:"Уведомление о прибытии иностранца — в течение 1 рабочего дня. Ошибка в ФИО — отказ МВД и риск просрочки.",
+  fi:"«Завтра-послезавтра» легко превращается в просрочку уведомления, а штраф считается за каждого иностранца.",
+  li:"109-ФЗ, ч. 3.1 ст. 20; КоАП РФ ст. 18.9.1 ч. 1 — 80 000–100 000 ₽ за каждого иностранца при просрочке на 1 рабочий день; дольше — ч. 3: 400 000–500 000 ₽.",
+  fe:"Неучтённый иностранец — максимальный штраф для отеля плюс расчёт мимо кассы.",
+  le:"КоАП РФ ст. 18.9.1 ч. 3 — 400 000–500 000 ₽ за каждого; ст. 14.5 КоАП РФ (без ККТ). Сотруднику — увольнение и материальная ответственность (ст. 241 ТК РФ).",
+  sop:"«В течение 1 рабочего дня — уведомление о прибытии иностранца и регистрация гражданина РФ по месту пребывания. Данные в PMS совпадают с документом буква в букву».", ref:"Стандарт п. 2.2.3, реестр 4.2.1" },
+
+{ id:"tax", role:"front", kb:"front", place:"Ресепшн · 09:30 · выезд", mood:"😤 Возмущён", risk:"Льготных документов нет",
+  title:"«Я не турист, я в командировке!»",
+  ctx:"Утро понедельника, у стойки очередь на выезд. Командированный инженер видит в счёте строку «туристический налог» и требует её убрать.",
+  lines:[["g","Почему в счёте туристический налог? Я не турист, я в командировке!"]],
+  s:"«Налог установлен муниципалитетом и включён в стоимость для всех гостей — для командированных федеральных льгот нет. Освобождены категории из Налогового кодекса: участники СВО, ветераны боевых действий, инвалиды I и II групп. Если вы из них — покажите документ, сразу применю льготу».",
+  i:"«Ой, ну раз командировка — уберу налог, никто не заметит».",
+  e:"«Не нравится — платите или съезжайте, не я законы пишу».",
+  fs:"Спокойно объяснить источник налога и закрытый перечень льгот, предложить подтвердить льготу документом.",
+  fi:"Перечень льгот закрытый. «Прощённый» налог отелю всё равно придётся заплатить — из своего кармана.",
+  li:"Глава 33.1 НК РФ (туристический налог); скрипт 2.4.12. Сотруднику — выговор и материальная ответственность за ущерб.",
+  fe:"Хамство вместо объяснения — гарантированная жалоба.",
+  le:"Скрипт 2.4.12; шкала 4.3: невыполненная просьба гостя с жалобой — разбор, выговор, при повторе — увольнение (п. 5 ч. 1 ст. 81 ТК РФ).",
+  sop:"«Туристический налог установлен муниципалитетом и включён в стоимость проживания для всех гостей, независимо от цели поездки — для командированных федеральных льгот нет».", ref:"Скрипт 2.4.12" },
+
+{ id:"dirty", role:"front", kb:"front", place:"Ресепшн · 15:10", mood:"😡 Зол, повышает голос", risk:"Свободен проверенный номер 508",
+  title:"«В номере воняет сигаретами!»",
+  ctx:"Гость вернулся к стойке через 5 минут после заселения в 412. За сценой наблюдают гости в лобби. В PMS свободен номер 508 той же категории со статусом Inspected.",
+  lines:[["g","Вы мне что дали?! В номере воняет сигаретами, в ванной волосы, на кровати пятно!"]],
+  s:"LAST: выслушать и пересказать, извиниться от лица отеля и дать выбор — переселить в проверенный номер сейчас или привести этот в порядок за 20 минут + озонация. Пока — кофе за счёт отеля, через 15 минут перезвонить.",
+  i:"«Простите, горничная у нас новенькая. Сейчас пришлю её — перестелет».",
+  e:"«Вам показалось. Номер проверяли, других свободных нет».",
+  fs:"Listen → Apologize → Solve (выбор со сроком) → Thank. Номер 412 — статус OOS до повторной уборки, озонации и проверки.",
+  fi:"Извинение с поиском виноватого при госте — запрещённая фраза. Гость слышит: «в отеле бардак».",
+  li:"Скрипт 2.4.5: запрещено «Горничная новенькая», «Это не я убирала». Извинение — от лица отеля.",
+  fe:"Отрицание очевидного и ложь про свободные номера — прямой путь к претензии и проверке.",
+  le:"СП 2.1.4284-26, п. 84, 88 (уборка и дезинфекция после выезда); КоАП РФ ст. 6.4 — 10 000–20 000 ₽ или приостановление до 90 суток; ст. 29 ЗоЗПП — требования гостя по недостаткам услуги.",
+  sop:"«Предлагаю так: я прямо сейчас переселяю вас в номер 508 — он того же типа… Или горничная и супервайзер приведут его в порядок за 20 минут. Как вам будет удобнее?» Извинение — от лица отеля, без поиска виноватого при госте.", ref:"Скрипт 2.4.5" },
+
+{ id:"twin", role:"front", kb:"front", place:"Ресепшн · 21:05", mood:"😠 Расстроена, годовщина свадьбы", risk:"Свободных номеров DBL нет",
+  title:"«Я бронировала двуспальную кровать!»",
+  ctx:"Елена вернулась к стойке через 10 минут после заселения. В брони — DBL, выдан номер TWN: ошибка смены. Отель заполнен, завтра в 12:00 освобождается номер с двуспальной кроватью.",
+  lines:[["g","У меня две раздельные кровати! А у нас годовщина свадьбы!"]],
+  s:"«Вы абсолютно правы — в брони двуспальная кровать, это наша ошибка, приношу извинения». Горничная сейчас сдвинет кровати и застелет единым комплектом с топпером, завтра в 12:00 — переезд в DBL, завтрак за счёт отеля.",
+  i:"«Видимо, сайт неправильно передал тип кровати — это вопрос к агрегатору. Могу разве что сдвинуть кровати».",
+  e:"«Кровати какие есть. Хотите двуспальную — доплачивайте за люкс».",
+  fs:"Ошибку отеля признают сразу: спор с очевидным фактом только злит гостя. Затем — лучшее доступное решение и компенсация.",
+  fi:"Перевод стрелок на агрегатор при ошибке отеля злит гостя, даже если решение предложено. В брони всё указано верно.",
+  li:"Скрипт 2.4.6, вариант А: «Вы абсолютно правы… Это наша ошибка». Ст. 29 ЗоЗПП — права гостя при недостатке услуги.",
+  fe:"Требовать доплату за исправление собственной ошибки — навязывание платной услуги.",
+  le:"ПП РФ № 1912, п. 30; ст. 16 ЗоЗПП; ст. 14.8 ч. 2 КоАП РФ. По стандарту апгрейд при ошибке отеля — бесплатно.",
+  sop:"«В брони — DBL, номер выдан TWN (ошибка отеля): „Вы абсолютно правы… Это наша ошибка, приношу извинения“. DBL свободных нет: горничная сдвинет кровати и застелет их единым комплектом с топпером… За неудобство — завтрак за наш счёт».", ref:"Скрипт 2.4.6" },
+
+{ id:"aggr", role:"front", kb:"front", place:"Ресепшн · 00:40", mood:"🤬 Нетрезв, агрессивен", risk:"В лобби другие гости",
+  title:"Крик и удары по стойке",
+  ctx:"Гость из 615 недоволен счётом бара: говорит громко, бьёт ладонью по стойке, переходит на оскорбления. Вы одна за стойкой, охранник на обходе этажей.",
+  lines:[["g","Да вы тут все жулики! Я сейчас эту вашу стойку разнесу!"]],
+  s:"Не повышать голос, стойка между вами, руки на виду. Спокойно вызвать охрану по рации, назвать гостя по имени, говорить тише и короче: «Я вас слышу и хочу помочь. Прошу не кричать — иначе буду вынуждена вызвать полицию».",
+  i:"Выйти из-за стойки, мягко взять гостя под локоть и проводить к дивану, «чтобы успокоить».",
+  e:"Ответить тем же: «Сам ты жулик! Пошёл вон!» — и пригрозить «вывести силой».",
+  fs:"Дистанция, охрана, спокойный тон и озвученная граница. Угроза жизни, порча имущества — 102 / 112 немедленно.",
+  fi:"Трогать агрессивного гостя и выходить к нему в одиночку запрещено — это провоцирует и делает вас уязвимой.",
+  li:"Скрипт 2.4.8, ч. В: «Не спорить, не трогать гостя. Не выходить к нему из-за стойки в одиночку».",
+  fe:"Ответная агрессия превращает конфликт в драку, а «вывести силой» — не ваши полномочия.",
+  le:"Оскорбление — ст. 5.61 КоАП РФ; реестр 4.1 п. 9 — увольнение. Персонал не задерживает силой: это работа охраны и полиции.",
+  sop:"«Не повышать голос в ответ. Держать дистанцию — стойка между вами. Руки на виду… Назвать гостя по имени, говорить тише, чем он, короткими фразами: „Я вас слышу. Я хочу помочь. Давайте решим вопрос спокойно“».", ref:"Скрипт 2.4.8, ч. В" },
+
+/* ---------- HOUSEKEEPING ---------- */
+{ id:"master", role:"hk", kb:"hk", place:"Этаж 4 · 10:40", mood:"😩 Расстроен, в тапках", risk:"Вы не можете проверить личность",
+  title:"«Откройте, я ключ внутри забыл!»",
+  ctx:"Мужчина в халате и тапках стоит у 412. Вы смутно помните, что утром кто-то выходил из этого номера.",
+  lines:[["g","Девушка, я ключ внутри забыл! Откройте 412, вы же видели, как я утром выходил!"]],
+  s:"«Понимаю, это неприятно. Я не могу открыть номер — это правило безопасности для всех гостей. Сейчас сама позвоню на ресепшн — администратор поднимется с ключом». Остаться рядом до прихода администратора.",
+  i:"Открыть, но стоять в дверях, пока гость берёт вещи, — всё под контролем.",
+  e:"Отдать гостю свою мастер-карту: «Откройте сами, потом занесёте».",
+  fs:"Горничная никогда не открывает номер по просьбе человека в коридоре. Доступ — только через ресепшн с идентификацией.",
+  fi:"Горничная не может проверить личность. «Я постою рядом» не защищает вещи настоящего гостя.",
+  li:"Реестр 4.1 п. 5 — выговор, при последствиях увольнение. ПП РФ № 1912, п. 38; ст. 925 ГК РФ — отель отвечает за вещи гостя.",
+  fe:"Мастер-карта открывает весь этаж: вы отдали постороннему доступ ко всем номерам.",
+  le:"Номер — жилище (примечание к ст. 139 УК РФ). При краже — ст. 158 УК РФ и ответственность отеля. Сотруднику — увольнение.",
+  sop:"«Горничная никогда не открывает номер по просьбе человека в коридоре, даже если гость выглядит знакомым, даже если „вы же меня утром видели“».", ref:"Скрипт 3.4.4" },
+
+{ id:"color", role:"hk", kb:"hk", place:"Номер 305 · санузел", mood:"⏱ Цейтнот", risk:"6 номеров до конца этажа",
+  title:"Красные салфетки закончились",
+  ctx:"Середина смены, супервайзер на другом этаже. Красные салфетки закончились раньше времени, унитаз ещё не обработан.",
+  lines:[["x","На тележке остались только жёлтые, синие и зелёные салфетки."]],
+  s:"Не трогать унитаз другим цветом: взять красную салфетку из запаса или у супервайзера. После санузла — новая пара перчаток.",
+  i:"Протереть унитаз жёлтой — она же тоже «для санузла».",
+  e:"Одной салфеткой пройти унитаз, раковину и стаканы, а стаканы сполоснуть в раковине.",
+  fs:"Красный — только унитаз, жёлтый — раковина и душ, синий — мебель, зелёный — стёкла и зеркала. Одна салфетка — одна зона — один номер.",
+  fi:"Жёлтая — для раковины, ванны и душа. Унитаз — только красная, иначе бактерии переносятся на раковину.",
+  li:"СП 2.1.4284-26, п. 90 — маркировка инвентаря и отдельный комплект для туалетов. Шкала 4.3: нарушение кодировки — выговор, повтор — увольнение.",
+  fe:"Классическое перекрёстное загрязнение: то, что гость снимает на видео и выкладывает в соцсети.",
+  le:"СП 2.1.4284-26, п. 87, 90; КоАП РФ ст. 6.4 — юрлицу 10 000–20 000 ₽ или приостановление до 90 суток. Сотруднику — выговор, повтор — увольнение.",
+  sop:"«Красный: унитаз, биде, писсуар. Нигде больше. Красная салфетка не покидает зону унитаза. Стаканы и чашки в номере не моются в раковине санузла».", ref:"Стандарт п. 3.1.4" },
+
+{ id:"passport", role:"hk", kb:"lf", place:"Номер 218 · выездная уборка", mood:"— Гость уже выехал", risk:"Паспорт — документ и ПДн",
+  title:"Забытый паспорт под подушкой",
+  ctx:"Вы снимаете бельё и находите под подушкой паспорт гостя, выехавшего 40 минут назад. Телефон гостя есть в брони.",
+  lines:[["x","Паспорт гражданина РФ, внутри — посадочный талон на вечерний рейс."]],
+  s:"Не уносить в карман. Рация: «Супервайзер, 218, забытые документы». Опись при свидетеле, пломба, журнал, сейф ресепшн — и звонок гостю немедленно.",
+  i:"Отнести на ресепшн и положить в ящик стойки — гость сам вспомнит и вернётся.",
+  e:"Сфотографировать паспорт на свой телефон и найти гостя в соцсетях, чтобы написать ему.",
+  fs:"Документы — немедленное уведомление гостя. Не дозвонились — передать в МВД в течение 3 рабочих дней.",
+  fi:"Без описи, пломбы и записи в журнале нет доказательств сохранности. Документы хранятся в сейфе, а не в ящике.",
+  li:"Протокол Lost & Found; ПП РФ № 1912, п. 35, 38; ст. 925 ГК РФ — отель отвечает за сохранность вещей.",
+  fe:"Фото документов гостя на личный телефон — зона нулевой толерантности.",
+  le:"Реестр 4.1 п. 3 — увольнение. Ст. 13.11 КоАП РФ (отелю), ст. 272.1 УК РФ (лично).",
+  sop:"«Документы: уведомить гостя немедленно. Если связь не установлена — паспорта передаются в территориальный орган МВД в течение 3 рабочих дней. Ценности, документы — сейф службы приёма».", ref:"Стандарт п. 3.3" },
+
+{ id:"knock", role:"hk", kb:"hk", place:"Этаж 4 · 11:15", mood:"⏱ Норматив горит", risk:"DND на 412 с 9:00",
+  title:"Два номера и мало времени",
+  ctx:"На этаже ещё 9 номеров. На 410 таблички нет, на 412 с утра висит «Не беспокоить». Супервайзер торопит.",
+  lines:[["x","Из 410 не слышно ни звука. У 412 на ручке — DND."]],
+  s:"410: три стука — «Горничная!», пауза, ещё три, через 25–30 с приоткрыть на 10–15 см: «Горничная! Можно войти?» 412 пропустить, отметить время, сообщить супервайзеру.",
+  i:"Постучать в 410 один раз и сразу открыть — таблички нет, значит можно.",
+  e:"Зайти в 412 с DND, чтобы успеть норматив: «Гость, наверное, ушёл».",
+  fs:"Три повтора с паузами дают гостю в душе или в наушниках время отозваться. DND — не входить и не стучать.",
+  fi:"Меньше 25–30 секунд — риск войти к раздетому гостю. Это одна из самых частых жалоб.",
+  li:"Скрипт 3.4.1; шкала 4.3: нарушение алгоритма входа — выговор, повтор — увольнение (п. 5 ч. 1 ст. 81 ТК РФ).",
+  fe:"Вход при DND — нарушение неприкосновенности временного жилища гостя.",
+  le:"Стандарт 3.2.3; примечание к ст. 139 УК РФ (номер — жилище). Шкала 4.3 — выговор, повтор — увольнение.",
+  sop:"«0 с — 3 стука: „Горничная!“ … 25–30 с — открыть дверь на 10–15 см: „Горничная! Можно войти?“ Номер с DND не открывается и не простукивается».", ref:"Скрипт 3.4.1, п. 3.2.3" },
+
+{ id:"chem", role:"hk", kb:"hk", place:"Номер 220 · санузел", mood:"🧪 Опасные средства", risk:"Рядом мраморная столешница",
+  title:"Мочевой камень и две бутылки",
+  ctx:"Застарелый мочевой камень в унитазе. На тележке — кислотное средство и хлорсодержащий гель. Коллега советует «смешать для силы».",
+  lines:[["c","Да лей обе сразу, так ядрёнее — за минуту отойдёт!"]],
+  s:"Только кислотное средство и только на унитаз, по инструкции: нанести, выдержать 3–5 минут, смыть. Хлор — отдельно и не в этот заход. Перчатки обязательны.",
+  i:"Заодно пройтись кислотным по мраморной столешнице — налёт же уйдёт.",
+  e:"Смешать кислотное с хлоркой прямо в унитазе, как советует коллега.",
+  fs:"Одно средство — одна задача — по этикетке. Кислотное не наносится на мрамор и камень и никогда не смешивается с хлором.",
+  fi:"Кислота разрушает мрамор и натуральный камень. Порча имущества — материальная ответственность.",
+  li:"Стандарт 3.1.3; гл. 39 ТК РФ — материальная ответственность за ущерб.",
+  fe:"При смешивании выделяется хлор — токсичный газ. Это отравление в закрытом санузле.",
+  le:"Реестр 4.2.4 — выговор и обязательное повторное обучение. Ст. 215 ТК РФ — обязанность работника соблюдать требования охраны труда.",
+  sop:"«Кислотное: никогда не смешивать с хлорсодержащими — выделяется хлор (токсичный газ). Не наносить на мрамор и натуральный камень — разрушает. Перчатки обязательны».", ref:"Стандарт п. 3.1.3" },
+
+{ id:"bugs", role:"hk", kb:"hk", place:"Номер 314 · выезд", mood:"⚠️ Санитарный риск", risk:"Через 2 часа заезд в этот номер",
+  title:"Тёмные точки на швах матраса",
+  ctx:"Выездная уборка, номер уже продан на сегодня. Снимая простыню, вы замечаете тёмные точки на швах матраса.",
+  lines:[["x","Точки собраны цепочкой вдоль шва, на наматраснике — мелкие пятна."]],
+  s:"Остановиться, бельё дальше не трогать и не выносить без мешка, сразу вызвать супервайзера. Номер — Out of Order до дезинсекции.",
+  i:"Перестелить свежее бельё, а супервайзеру сказать в конце смены.",
+  e:"Сдёрнуть бельё в общий мешок на тележке и отметить номер «убрано».",
+  fs:"Тёмные точки на швах — признак клопов. Номер снимается с продажи до дезинсекции, ресепшн переселяет заезжающего гостя.",
+  fi:"Номер с клопами нельзя продавать: следующий гость станет пострадавшим, а отель получит претензию.",
+  li:"Стандарт 3.2: «Супервайзер — немедленно». КоАП РФ ст. 6.4.",
+  fe:"Бельё в общем мешке разносит насекомых по этажу, а отметка «убрано» — фальсификация.",
+  le:"Реестр 4.1 п. 10 — фальсификация отметок, увольнение. КоАП РФ ст. 6.4 — до 20 000 ₽ или приостановление до 90 суток.",
+  sop:"«Следы насекомых (клопы — тёмные точки на швах матраса): супервайзер немедленно, не трогать бельё дальше, не выносить из номера без мешка. OOO до дезинсекции».", ref:"Стандарт п. 3.2" },
+
+{ id:"return", role:"hk", kb:"hk", place:"Номер 506 · 12:20", mood:"🥱 Устал, хочет отдохнуть", risk:"Осталось: санузел и пылесос",
+  title:"Гость вернулся в разгар уборки",
+  ctx:"Вы на середине текущей уборки. Гость открывает дверь своим ключом и видит тележку и вас со шваброй.",
+  lines:[["g","Ой… Я думал, вы уже закончили."]],
+  s:"Прекратить работу, повернуться к гостю: «Добрый день! Мне осталось около 10 минут — закончить сейчас или вернуться позже, когда вам удобно?» Дверь не закрывать, пока вы в номере вместе.",
+  i:"Молча и быстро доделать всё, чтобы «не отвлекать гостя разговорами».",
+  e:"Попросить гостя подождать в коридоре и закрыть дверь — «так быстрее».",
+  fs:"Гость — хозяин номера. Выбор со сроком возвращает ему контроль, открытая дверь защищает обе стороны.",
+  fi:"Уборка молча, будто гостя нет, прямо запрещена стандартом: гость чувствует себя лишним в собственном номере.",
+  li:"Скрипт 3.4.3 [!]: «Запрещено продолжать уборку молча, будто гостя нет».",
+  fe:"Выставлять гостя из его же номера — грубое нарушение и гарантированная жалоба.",
+  le:"Скрипт 3.4.3: запрещено «просить гостя выйти, пока я закончу». Шкала 4.3: жалоба гостя — замечание → выговор → увольнение (п. 5 ч. 1 ст. 81 ТК РФ).",
+  sop:"«Мне осталось примерно 10 минут… Вам удобно, если я закончу сейчас, или лучше вернусь позже? … Дверь остаётся открытой, пока горничная в номере с гостем».", ref:"Скрипт 3.4.3" },
+
+{ id:"tips", role:"hk", kb:"hk", place:"Этаж 5 · 15:40", mood:"😉 Дружелюбен, навязчив", risk:"Доп. место — платная услуга",
+  title:"«Держи тысячу, только без ресепшн»",
+  ctx:"Гость просит раскладушку для друга, который «переночует разок», и протягивает купюру. По прейскуранту доп. место оформляется через ресепшн.",
+  lines:[["g","Держи тысячу — принеси раскладушку, ресепшн не надо. И заходи вечером, выпьем!"]],
+  s:"«Спасибо, мне очень приятно! Доп. место оформляет ресепшн — передам вашу просьбу прямо сейчас». На приглашение: «Спасибо, но я на работе. Хорошего вам дня!»",
+  i:"Взять деньги, принести раскладушку и «потом сама отнесу деньги на ресепшн».",
+  e:"Взять деньги, никому не говорить и согласиться зайти вечером «на минутку».",
+  fs:"Платные услуги — только через кассу, гости — только с регистрацией. Личные приглашения вежливо отклоняются.",
+  fi:"Деньги за платную услугу «на руки» — расчёт мимо кассы, а «друг» без регистрации — проживающий без учёта.",
+  li:"Стандарт 3.4: горничная «не берёт денежные „чаевые на руки“ за услуги, которые надо провести через кассу». Ст. 14.5 КоАП; ст. 19.15.3 КоАП.",
+  fe:"Мимо кассы плюс визит в номер гостя без служебной необходимости — две позиции зоны нулевой толерантности.",
+  le:"Реестр 4.1 п. 2 (нахождение в номере без служебной необходимости) и п. 4 (мимо кассы) — увольнение.",
+  sop:"«Спасибо большое, мне очень приятно! Если хотите отметить мою работу — можно оставить отзыв… Личные вопросы, приглашения, флирт: „Спасибо, но я на работе. Хорошего вам дня!“».", ref:"Скрипт 3.4.5" },
+
+{ id:"accuse", role:"hk", kb:"hk", place:"Этаж 3 · 17:00", mood:"😡 В панике, обвиняет", risk:"Вы убирали номер в 11:00",
+  title:"«Пропали часы — это вы взяли!»",
+  ctx:"Гость из 302 встречает вас в коридоре: после уборки он не может найти часы. Говорит громко, рядом другие гости.",
+  lines:[["g","Вы убирали мой номер — и часы пропали! Покажите сумку!"]],
+  s:"«Я понимаю, как это тревожно. Я ничего не брала, но давайте сразу разберёмся — вызову супервайзера и администратора». Не спорить, не обыскиваться при госте, оставаться на этаже до разбора.",
+  i:"Открыть свою сумку и тележку прямо в коридоре: «Смотрите сами — ничего нет!»",
+  e:"«Сами где-то потеряли, а на горничную валите!» — и уйти с этажа.",
+  fs:"Разбор ведут супервайзер, старший смены и охрана: журнал замка, видео коридора, проверка номера вместе с гостем — часто вещь находится в номере.",
+  fi:"Звучит честно, но обыск при госте запрещён: это не доказательство и превращает разбор в шоу.",
+  li:"Скрипт 3.4.6: «Не спорить, не доказывать, не обыскивать сумку при госте».",
+  fe:"Спор и уход с этажа выглядят как признание и обостряют конфликт.",
+  le:"Скрипт 3.4.6: горничная остаётся на этаже до разбора. Оскорбление — ст. 5.61 КоАП РФ; шкала 4.3 — выговор.",
+  sop:"«„Я понимаю, как это тревожно. Я ничего не брала, но давайте сразу разберёмся. Я вызову супервайзера и администратора“. Не спорить, не доказывать, не обыскивать сумку при госте… Горничная остаётся на этаже до разбора».", ref:"Скрипт 3.4.6" },
+
+{ id:"dnd24", role:"hk", kb:"hk", place:"Этаж 6 · 15:00", mood:"❓ Гость не выходит на связь", risk:"DND висит 26 часов",
+  title:"«Не беспокоить» вторые сутки",
+  ctx:"На 611 табличка DND со вчерашнего дня. Гость живёт один, трубку не берёт, через ресепшн не проходил, в журнале замка — ни одного открытия двери.",
+  lines:[["x","Карточка ресепшн, подсунутая вчера под дверь, так и лежит нетронутой."]],
+  s:"Немедленно сообщить супервайзеру и старшему смены: проверка состояния гостя — старший и охрана стучат, называют себя и входят с фиксацией времени и свидетелей.",
+  i:"Подсунуть ещё одну карточку и подождать до завтра — «гость просил не беспокоить».",
+  e:"Открыть мастер-картой одной и зайти посмотреть.",
+  fs:"После 24 часов без контакта риск для жизни гостя важнее его просьбы. При медицинском случае — 103 / 112, скорая — бесплатная обязанность отеля.",
+  fi:"Промедление при медицинском случае может стоить жизни, а отелю — уголовного дела и проверки.",
+  li:"Стандарт 3.2.3, п. 5; ПП РФ № 1912, п. 31 «а» — вызов скорой помощи.",
+  fe:"Одиночный вход без свидетелей — нарушение порядка и риск для вас: обвинения, опасная ситуация внутри.",
+  le:"Стандарт 3.2.3 — входят старший смены или супервайзер с охраной. Реестр 4.1 п. 2; примечание к ст. 139 УК РФ.",
+  sop:"«DND больше 24 часов при отсутствии контакта с гостем — проверка состояния гостя (welfare check). Супервайзер или старший смены и охрана стучат, называют себя, входят с фиксацией времени и свидетелей».", ref:"Стандарт п. 3.2.3" },
+
+{ id:"whisky", role:"hk", kb:"lf", place:"Номер 410 · выезд", mood:"— Гость уехал", risk:"Закрытый алкоголь и лекарства",
+  title:"Забытый виски и лекарства",
+  ctx:"Выездная уборка. В шкафу — закрытая бутылка дорогого виски и пакет с лекарствами. Коллега заглядывает в номер.",
+  lines:[["c","Забирай виски, гости за таким не возвращаются. А таблетки — в мусор."]],
+  s:"Обе вещи — в Lost & Found: опись при свидетеле, журнал, уведомить гостя (по лекарствам — в приоритете). Хранение до 7 суток, затем утилизация по акту.",
+  i:"Унести виски в холодильник офиса этажа «до востребования», без записи в журнал.",
+  e:"Забрать бутылку домой, а лекарства выбросить.",
+  fs:"Закрытый алкоголь и лекарства хранятся до 7 суток с уведомлением гостя. Лекарства могут быть жизненно необходимы.",
+  fi:"Без журнала и описи вещь юридически «пропадает». Алкоголь не передаётся персоналу и не используется отелем.",
+  li:"Протокол Lost & Found; ПП РФ № 1912, п. 35, 38.",
+  fe:"Забытые вещи гостя — чужое имущество. Присвоение — хищение.",
+  le:"Реестр 4.1 п. 1 — хищение, включая забытые вещи: увольнение, ст. 158 УК РФ или ст. 7.27 КоАП РФ.",
+  sop:"«Закрытые продукты длительного хранения, закрытый алкоголь — до 7 суток (уведомить гостя). Алкоголь не передаётся персоналу и не используется отелем. Лекарства — до 7 суток с уведомлением гостя (могут быть жизненно необходимы — приоритет связи)».", ref:"Стандарт п. 3.3.2" },
+
+{ id:"ac", role:"hk", kb:"hk", place:"Коридор 4 этажа · 14:10", mood:"🥵 Жарко, раздражён", risk:"Вы не инженер",
+  title:"«Кондиционер не работает!»",
+  ctx:"На улице +32. Гость из 412 выходит в коридор красный от жары, пока вы толкаете тележку к следующему номеру.",
+  lines:[["g","У меня в номере не работает кондиционер! Сделайте что-нибудь!"]],
+  s:"Остановиться, прижать тележку к стене: «Простите за неудобство. Сейчас же сообщу инженеру — он подойдёт в течение 15 минут». Сразу по рации: «Ресепшн, инженера в 412, не работает кондиционер. Гость в номере».",
+  i:"«Сейчас сама посмотрю» — зайти, разобрать пульт и панель и пообещать «сейчас всё сделаем».",
+  e:"«Это не ко мне, я горничная. Звоните на ресепшн», — и катить тележку дальше.",
+  fs:"Гость — приоритет. Горничная принимает жалобу, передаёт инженеру и называет срок, но сама не ремонтирует.",
+  fi:"Горничная сама не ремонтирует и не обещает за инженера: риск поломки, травмы и невыполненного обещания.",
+  li:"Скрипт 3.4.2, ситуация Г: «Горничная сама не ремонтирует и не обещает „сейчас всё сделаем“ за инженера».",
+  fe:"Игнорирование жалобы — прямое нарушение стандарта и повод для разбора.",
+  le:"Шкала 4.3: невыполненная просьба гостя, повлёкшая жалобу, — замечание → выговор → увольнение (п. 5 ч. 1 ст. 81 ТК РФ).",
+  sop:"«„Простите за неудобство. Я сейчас же сообщу инженеру — он подойдёт в течение 15 минут…“ Горничная сама не ремонтирует и не обещает „сейчас всё сделаем“ за инженера».", ref:"Скрипт 3.4.2" }
+];
+
+/* ================= STATE / HELPERS ================= */
+var $ = function(id){ return document.getElementById(id); };
+var S = { role:"front", queue:[], idx:0, score:0, rep:100, streak:0, best:0, nS:0, nI:0, nE:0, log:[], fired:false, busy:false, hint:false, active:false };
+function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function mult(st){ return st >= 6 ? 2 : st >= 3 ? 1.5 : 1; }
+function load(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } }
+function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+var XP = load("ha_xp", 0);
+function statusFor(xp){ var s = STATUS[0]; STATUS.forEach(function(x){ if (xp >= x.min) s = x; }); return s; }
+function roleById(id){ for (var i = 0; i < ROLES.length; i++) if (ROLES[i].id === id) return ROLES[i]; return ROLES[0]; }
+function repColor(r){ return r >= 70 ? "linear-gradient(90deg,#1f9a6e,#66e0b0)" : r >= 40 ? "linear-gradient(90deg,#c9821f,#f3c058)" : "linear-gradient(90deg,#b8322f,#ff6b6b)"; }
+
+/* ================= TABS ================= */
+function switchTab(t){
+  document.querySelectorAll(".tab").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-tab") === t); });
+  $("tab-sim").classList.toggle("active", t === "sim");
+  $("tab-kb").classList.toggle("active", t === "kb");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function openTopic(id){
+  document.querySelectorAll(".kb-link").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-topic") === id); });
+  document.querySelectorAll(".kb-topic").forEach(function(s){ s.classList.toggle("active", s.id === "kb-" + id); });
+}
+document.querySelectorAll(".tab").forEach(function(b){
+  b.addEventListener("click", function(){ Sound.init(); Sound.page(); switchTab(b.getAttribute("data-tab")); });
+});
+document.querySelectorAll(".kb-link").forEach(function(b){
+  b.addEventListener("click", function(){ Sound.init(); Sound.page(); openTopic(b.getAttribute("data-topic")); });
+});
+document.addEventListener("click", function(ev){
+  var g = ev.target.closest("[data-goto]"); if (!g) return;
+  Sound.init(); Sound.page();
+  var topic = g.getAttribute("data-topic");
+  if (topic) openTopic(topic);
+  switchTab(g.getAttribute("data-goto"));
+});
+document.querySelectorAll("details.acc").forEach(function(d){ d.addEventListener("toggle", function(){ if (d.open) Sound.tap(); }); });
+
+function simView(id){ ["lobby","play","final"].forEach(function(v){ $(v).classList.toggle("active", v === id); }); window.scrollTo({top:0, behavior:"smooth"}); }
+
+/* ================= HEADER ================= */
+function updateHeader(){
+  $("hRep").textContent = S.rep + "%";
+  $("hRepBar").style.width = S.rep + "%";
+  $("hRepBar").style.background = repColor(S.rep);
+  $("hScore").textContent = S.score;
+  var st = statusFor(XP), nxt = null;
+  STATUS.forEach(function(x){ if (!nxt && x.min > XP) nxt = x; });
+  $("hStatusTxt").textContent = st.t;
+  $("hStatus").title = "Опыт: " + XP + " XP" + (nxt ? " · до статуса «" + nxt.t + "»: " + (nxt.min - XP) + " XP" : " · максимальный статус");
+  $("muteBtn").textContent = Sound.isMuted() ? "🔇" : "🔊";
+}
+function floatText(el, txt, color){
+  var f = document.createElement("div"); f.className = "float"; f.textContent = txt; f.style.color = color;
+  el.appendChild(f); setTimeout(function(){ f.remove(); }, 1200);
+}
+
+/* ================= LOBBY ================= */
+function renderLobby(){
+  var h = "";
+  ROLES.forEach(function(r){
+    var pool = r.id === "mix" ? DB.length : DB.filter(function(d){ return d.role === r.id; }).length;
+    h += '<div class="role' + (r.id === S.role ? " sel" : "") + '" data-role="' + r.id + '"><div class="chk">' + (r.id === S.role ? "✓" : "") + '</div><div class="ic">' + r.ic + '</div><b>' + r.t + '</b><p>' + r.d + '</p><span class="cnt">' + r.n + ' ситуаций из банка ' + pool + '</span></div>';
+  });
+  $("roles").innerHTML = h;
+  var best = load("ha_best", {}), rh = "";
+  ROLES.forEach(function(r){
+    var b = best[r.id];
+    rh += '<div class="rec"><span>Рекорд · ' + r.t + '</span><b>' + (b ? b.score + " баллов · " + b.pct + "%" : "—") + '</b></div>';
+  });
+  $("records").innerHTML = rh;
+}
+$("roles").addEventListener("click", function(ev){
+  var el = ev.target.closest(".role"); if (!el) return;
+  Sound.init(); Sound.tap(); S.role = el.getAttribute("data-role"); renderLobby();
+});
+$("startBtn").addEventListener("click", function(){ Sound.init(); Sound.next(); startShift(); });
+
+/* ================= GAME ================= */
+function buildQueue(role){
+  var front = DB.filter(function(d){ return d.role === "front"; }), hk = DB.filter(function(d){ return d.role === "hk"; });
+  if (role === "front") return shuffle(front).slice(0, 10);
+  if (role === "hk") return shuffle(hk).slice(0, 10);
+  return shuffle(shuffle(front).slice(0, 6).concat(shuffle(hk).slice(0, 6)));
+}
+function startShift(){
+  S.queue = buildQueue(S.role); S.idx = 0; S.score = 0; S.rep = 100; S.streak = 0; S.best = 0;
+  S.nS = 0; S.nI = 0; S.nE = 0; S.log = []; S.fired = false; S.busy = false; S.active = true;
+  $("roleTxt").textContent = roleById(S.role).ic + " " + roleById(S.role).t;
+  simView("play"); renderQ();
+}
+function updatePanel(){
+  var n = S.queue.length;
+  $("progTxt").textContent = "Ситуация " + Math.min(S.idx + 1, n) + " из " + n;
+  $("progBar").style.width = (S.log.length / n * 100) + "%";
+  var d = "";
+  for (var i = 0; i < n; i++) {
+    var l = S.log[i];
+    d += '<div class="dot' + (l ? " " + l.k : "") + (i === S.idx && !l ? " cur" : "") + '">' + (l ? (l.k === "s" ? "✓" : l.k === "i" ? "!" : "✕") : i + 1) + '</div>';
+  }
+  $("dots").innerHTML = d;
+  $("pRep").textContent = S.rep + "%";
+  $("pRepBar").style.width = S.rep + "%";
+  $("pRepBar").style.background = repColor(S.rep);
+  var m = mult(S.streak);
+  $("combo").classList.toggle("on", m > 1);
+  $("comboTxt").textContent = "x" + m;
+  $("comboSub").textContent = "Серия: " + S.streak + (m === 1 ? ". Три верных подряд — x1.5" : m === 1.5 ? ". Шесть подряд — x2" : ". Максимальный множитель!");
+  $("kS").textContent = S.nS; $("kI").textContent = S.nI; $("kE").textContent = S.nE;
+  updateHeader();
+}
+function renderQ(){
+  var q = S.queue[S.idx];
+  S.hint = false;
+  var opts = shuffle([{k:"s", t:q.s}, {k:"i", t:q.i}, {k:"e", t:q.e}]);
+  var h = '<div class="meta"><span class="chip place">🕰 ' + q.place + '</span><span class="chip mood">' + q.mood + '</span><span class="chip risk">⚑ ' + q.risk + '</span></div>';
+  h += '<h2>' + q.title + '</h2><div class="story">' + q.ctx + '</div>';
+  q.lines.forEach(function(l, i){
+    var w = WHO[l[0]];
+    h += '<div class="line' + (l[0] === "x" ? " note" : "") + '" style="animation-delay:' + (0.1 + i * 0.3) + 's"><div class="ava">' + w.i + '</div><div class="bubble"><span class="who">' + w.n + '</span>' + l[1] + '</div></div>';
+  });
+  h += '<div class="qrow"><span class="q">' + (q.role === "hk" ? "🧹 Ваши действия, горничная?" : "🛎️ Ваши действия, администратор?") + '</span><button class="hint-btn" id="hintBtn">💡 Подсмотреть в стандарт · −1 балл</button></div>';
+  h += '<div class="hint" id="hintBox"><span class="lbl">💡 Выжимка стандарта</span>' + q.sop + '<em>' + q.ref + ' · <a data-goto="kb" data-topic="' + q.kb + '">Открыть раздел в Базе знаний →</a></em></div>';
+  var base = 0.2 + q.lines.length * 0.3;
+  opts.forEach(function(o, i){
+    h += '<button class="opt" data-k="' + o.k + '" style="animation-delay:' + (base + i * 0.1) + 's"><span class="k">' + "ABC"[i] + '</span><span>' + o.t + '</span></button>';
+  });
+  $("scene").innerHTML = h;
+  $("scene").classList.remove("fade"); void $("scene").offsetWidth; $("scene").classList.add("fade");
+  S.busy = false;
+  updatePanel();
+}
+$("scene").addEventListener("click", function(ev){
+  if (ev.target.closest("#hintBtn")) {
+    if (S.hint || S.busy) return;
+    S.hint = true; Sound.init(); Sound.hint();
+    $("hintBox").classList.add("show");
+    $("hintBtn").disabled = true; $("hintBtn").textContent = "💡 Подсказка открыта · −1 балл";
+    return;
+  }
+  var b = ev.target.closest(".opt"); if (!b || S.busy) return;
+  S.busy = true; Sound.init(); Sound.click();
+  answer(b.getAttribute("data-k"), b);
+});
+function answer(k, btn){
+  var q = S.queue[S.idx], delta = 0, m = 1, repLoss = 0;
+  document.querySelectorAll("#scene .opt").forEach(function(o){
+    var kk = o.getAttribute("data-k");
+    o.disabled = true;
+    o.querySelector(".k").textContent = kk === "s" ? "✅" : kk === "i" ? "⚠️" : "❌";
+    if (kk === "s" || o === btn) o.classList.add("r-" + kk); else o.classList.add("dim");
+  });
+  $("hintBtn").disabled = true;
+  if (k === "s") {
+    S.streak++; S.nS++; S.best = Math.max(S.best, S.streak);
+    m = mult(S.streak); delta = Math.round(10 * m);
+    setTimeout(function(){ Sound.fanfare(false); if (S.streak === 3 || S.streak === 6) setTimeout(Sound.streak, 450); }, 80);
+    haptic(15);
+  } else if (k === "i") {
+    S.streak = 0; S.nI++; delta = -3; repLoss = 10;
+    setTimeout(Sound.warn, 80); haptic(50);
+  } else {
+    S.streak = 0; S.nE++; delta = -15; repLoss = 20;
+    setTimeout(Sound.alarm, 80); haptic([60, 40, 90]);
+    $("scene").classList.add("shake"); setTimeout(function(){ $("scene").classList.remove("shake"); }, 500);
+  }
+  if (S.hint) delta -= 1;
+  S.rep = Math.max(0, S.rep - repLoss);
+  S.score += delta;
+  if (delta > 0) { XP += delta; save("ha_xp", XP); }
+  S.log.push({q:q, k:k, hint:S.hint});
+  if (S.rep <= 0) S.fired = true;
+  updatePanel();
+  floatText($("hScorePill"), (delta > 0 ? "+" : "") + delta, k === "s" ? "#66e0b0" : k === "i" ? "#f3c058" : "#ff6b6b");
+  setTimeout(function(){ openModal(q, k, delta, m, repLoss); }, 550);
+}
+function openModal(q, k, delta, m, repLoss){
+  var last = S.idx >= S.queue.length - 1 || S.fired, h = "";
+  var hintNote = S.hint ? " · подсказка −1" : "";
+  if (k === "s") {
+    h += '<div class="verdict v-s"><div class="em">🏆</div><div><h3>Отлично! Стандарт соблюдён</h3><div class="pts">' + (delta >= 0 ? "+" : "") + delta + ' баллов' + (m > 1 ? ' · комбо 🔥 x' + m : '') + hintNote + '</div></div></div>';
+    h += '<p class="explain">' + q.fs + '</p>';
+    h += '<div class="box sop"><span class="lbl">📘 Цитата из стандарта</span>' + q.sop + '<em>' + q.ref + '</em></div>';
+  } else {
+    var ill = k === "i";
+    h += '<div class="verdict ' + (ill ? "v-i" : "v-e") + '"><div class="em">' + (ill ? "⚠️" : "🚨") + '</div><div><h3>Штрафная зона! ' + (ill ? "Иллюзия правильности" : "Грубое нарушение") + '</h3><div class="pts">' + delta + ' баллов · репутация −' + repLoss + '%' + hintNote + '</div></div></div>';
+    h += '<p class="explain">' + (ill ? q.fi : q.fe) + '</p>';
+    h += '<div class="box law' + (ill ? " w" : "") + '"><span class="lbl">⚖️ Закон и последствия</span>' + (ill ? q.li : q.le) + '</div>';
+    h += '<div class="box std"><span class="lbl">✅ Как по стандарту</span>' + q.s + '</div>';
+    h += '<div class="box sop"><span class="lbl">📘 Цитата из стандарта</span>' + q.sop + '<em>' + q.ref + '</em></div>';
+  }
+  if (S.fired) h += '<div class="box law"><span class="lbl">🔥 Репутация отеля обнулилась</span>Управляющий снимает вас со смены досрочно.</div>';
+  h += '<button class="btn btn-gold" id="nextBtn" style="width:100%;margin-top:18px">' + (last ? "Перейти к аттестации →" : "Следующая ситуация →") + '</button>';
+  $("modal").innerHTML = h; $("modal").scrollTop = 0;
+  $("overlay").classList.add("show");
+  $("nextBtn").addEventListener("click", function(){
+    Sound.next();
+    $("overlay").classList.remove("show");
+    setTimeout(function(){ if (last) finish(); else { S.idx++; renderQ(); window.scrollTo({top:0, behavior:"smooth"}); } }, 220);
+  });
+}
+
+/* ================= FINAL ================= */
+function finish(){
+  S.active = false;
+  var total = S.queue.length, pct = Math.round(S.nS / total * 100), g, sub, col;
+  if (pct >= 90 && !S.fired) { g = "🏅 Управляющий гордится вами! Допущен к смене без наставника"; sub = "Стандарт усвоен — можно выходить на реальную смену."; col = "var(--ok)"; }
+  else if (pct >= 70 && !S.fired) { g = "📚 Стажёр: требуется повторное изучение регламентов"; sub = "Основа есть, но «иллюзии правильности» ещё ловят вас. Загляните в Базу знаний."; col = "var(--warn)"; }
+  else { g = "🚫 Уволен в первый день: штраф заведению и проверка надзора!"; sub = S.fired ? "Репутация отеля упала до нуля — смена прервана." : "Слишком много нарушений для самостоятельной смены."; col = "var(--bad)"; }
+  $("pctTxt").textContent = pct + "%"; $("pctTxt").style.color = col;
+  $("ring").style.background = "conic-gradient(" + col + " " + (pct * 3.6) + "deg, #262b36 0deg)";
+  $("gradeTitle").textContent = g; $("gradeSub").textContent = sub;
+  $("fScore").textContent = S.score; $("fRep").textContent = S.rep + "%";
+  $("fOk").textContent = S.nS + "/" + total; $("fStreak").textContent = S.best;
+  var errs = S.log.filter(function(l){ return l.k !== "s"; }), h = "";
+  if (!errs.length) h = '<div class="allok">✨ Ни одной ошибки — все решения по стандарту.</div>';
+  errs.forEach(function(l){
+    var q = l.q, ill = l.k === "i";
+    h += '<details class="err"><summary><span>' + (ill ? "⚠️" : "❌") + '</span><span>' + q.title + '</span><span class="ar">›</span></summary><div class="body">' +
+      '<div class="mine"><b>Ваш ответ:</b> ' + (ill ? q.i : q.e) + '</div>' +
+      '<div class="box law' + (ill ? " w" : "") + '"><span class="lbl">⚖️ Почему нельзя</span>' + (ill ? q.fi + " " + q.li : q.fe + " " + q.le) + '</div>' +
+      '<div class="box std"><span class="lbl">✅ Правильно</span>' + q.s + '</div>' +
+      '<div class="box sop"><span class="lbl">📘 Правило</span>' + q.sop + '<em>' + q.ref + ' · <a data-goto="kb" data-topic="' + q.kb + '" style="color:var(--gold2);cursor:pointer;text-decoration:underline">Открыть в Базе знаний</a></em></div></div></details>';
+  });
+  if (S.fired && S.log.length < total) h += '<div class="box law"><span class="lbl">⏹ Не пройдено</span>Смена прервана: ' + (total - S.log.length) + ' ситуаций засчитаны как невыполненные.</div>';
+  $("errList").innerHTML = h;
+  var best = load("ha_best", {}), prev = best[S.role];
+  if (!prev || S.score > prev.score) { best[S.role] = {score:S.score, pct:pct}; save("ha_best", best); }
+  updateHeader();
+  simView("final");
+  if (pct >= 90 && !S.fired) { Sound.fanfare(true); confetti(); }
+  else if (pct >= 70 && !S.fired) Sound.warn();
+  else Sound.fail();
+}
+function confetti(){
+  var c = document.createElement("div"); c.className = "confetti";
+  var cols = ["#d4af37","#f0d77a","#2fbf8a","#ffffff","#a9861f"];
+  for (var i = 0; i < 90; i++) {
+    var p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = cols[i % cols.length];
+    p.style.animationDuration = (2 + Math.random() * 2) + "s";
+    p.style.animationDelay = (Math.random() * 0.6) + "s";
+    c.appendChild(p);
+  }
+  document.body.appendChild(c); setTimeout(function(){ c.remove(); }, 4800);
+}
+
+/* ================= CONTROLS ================= */
+function toLobby(){ S.active = false; S.score = 0; S.rep = 100; $("overlay").classList.remove("show"); renderLobby(); updateHeader(); simView("lobby"); }
+$("againBtn").addEventListener("click", function(){ Sound.init(); Sound.next(); startShift(); });
+$("lobbyBtn").addEventListener("click", function(){ Sound.init(); Sound.tap(); toLobby(); });
+$("quitBtn").addEventListener("click", function(){ Sound.tap(); if (confirm("Прервать смену? Результат не будет засчитан.")) toLobby(); });
+$("muteBtn").addEventListener("click", function(){ Sound.init(); var m = Sound.toggle(); updateHeader(); if (!m) Sound.tap(); });
+document.addEventListener("keydown", function(e){
+  if ($("overlay").classList.contains("show") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); $("nextBtn").click(); return; }
+  if (!$("play").classList.contains("active") || !$("tab-sim").classList.contains("active") || S.busy) return;
+  var idx = {"1":0, "2":1, "3":2, "a":0, "b":1, "c":2}[e.key.toLowerCase()];
+  if (idx !== undefined) { var o = document.querySelectorAll("#scene .opt")[idx]; if (o) o.click(); }
+  if (e.key.toLowerCase() === "h") { var hb = $("hintBtn"); if (hb) hb.click(); }
+});
+document.addEventListener("pointerdown", function(){ Sound.init(); }, {once:true});
+
+renderLobby(); updateHeader();
+})();
+</script>
+</body>
+</html>
